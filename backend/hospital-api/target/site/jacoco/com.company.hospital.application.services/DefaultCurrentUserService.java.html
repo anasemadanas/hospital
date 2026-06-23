@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DefaultCurrentUserService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hospital-api</a> &gt; <a href="index.source.html" class="el_package">com.company.hospital.application.services</a> &gt; <span class="el_source">DefaultCurrentUserService.java</span></div><h1>DefaultCurrentUserService.java</h1><pre class="source lang-java linenums">package com.company.hospital.application.services;
+
+import com.company.hospital.application.dto.CurrentUserResponse;
+import com.company.hospital.infrastructure.security.UserPrincipal;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+
+import java.util.Set;
+import java.util.stream.Collectors;
+
+@Service
+<span class="nc" id="L14">public class DefaultCurrentUserService implements CurrentUserService {</span>
+
+    @Override
+    public CurrentUserResponse getCurrentUser() {
+<span class="nc" id="L18">        UserPrincipal principal = requirePrincipal();</span>
+<span class="nc" id="L19">        Set&lt;String&gt; roles = principal.getAuthorities()</span>
+<span class="nc" id="L20">                .stream()</span>
+<span class="nc" id="L21">                .map(GrantedAuthority::getAuthority)</span>
+<span class="nc" id="L22">                .filter(authority -&gt; authority.startsWith(&quot;ROLE_&quot;))</span>
+<span class="nc" id="L23">                .map(authority -&gt; authority.substring(&quot;ROLE_&quot;.length()))</span>
+<span class="nc" id="L24">                .collect(Collectors.toSet());</span>
+<span class="nc" id="L25">        Set&lt;String&gt; permissions = principal.getAuthorities()</span>
+<span class="nc" id="L26">                .stream()</span>
+<span class="nc" id="L27">                .map(GrantedAuthority::getAuthority)</span>
+<span class="nc bnc" id="L28" title="All 2 branches missed.">                .filter(authority -&gt; !authority.startsWith(&quot;ROLE_&quot;))</span>
+<span class="nc" id="L29">                .collect(Collectors.toSet());</span>
+
+<span class="nc" id="L31">        return new CurrentUserResponse(</span>
+<span class="nc" id="L32">                principal.getUserId(),</span>
+<span class="nc" id="L33">                principal.getUsername(),</span>
+<span class="nc" id="L34">                principal.getDisplayName(),</span>
+                roles,
+                permissions
+        );
+    }
+
+    @Override
+    public String getCurrentUsername() {
+<span class="nc" id="L42">        return requirePrincipal().getUsername();</span>
+    }
+
+    private UserPrincipal requirePrincipal() {
+<span class="nc" id="L46">        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();</span>
+<span class="nc bnc" id="L47" title="All 4 branches missed.">        if (authentication == null || !(authentication.getPrincipal() instanceof UserPrincipal principal)) {</span>
+<span class="nc" id="L48">            throw new IllegalStateException(&quot;No authenticated user is available.&quot;);</span>
+        }
+<span class="nc" id="L50">        return principal;</span>
+    }
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

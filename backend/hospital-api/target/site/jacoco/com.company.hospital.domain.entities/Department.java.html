@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Department.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hospital-api</a> &gt; <a href="index.source.html" class="el_package">com.company.hospital.domain.entities</a> &gt; <span class="el_source">Department.java</span></div><h1>Department.java</h1><pre class="source lang-java linenums">package com.company.hospital.domain.entities;
+
+import com.company.hospital.domain.enums.DepartmentStatus;
+import com.company.hospital.domain.enums.DepartmentType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.SequenceGenerator;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = &quot;DEPARTMENT&quot;)
+public class Department extends AuditableEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = &quot;department_seq&quot;)
+    @SequenceGenerator(name = &quot;department_seq&quot;, sequenceName = &quot;DEPARTMENT_SEQ&quot;, allocationSize = 50)
+    @Column(name = &quot;DEPARTMENT_ID&quot;)
+    private Long id;
+
+    @Column(name = &quot;DEPARTMENT_CODE&quot;, nullable = false, unique = true, length = 50)
+    private String departmentCode;
+
+    @Column(name = &quot;DEPARTMENT_NAME&quot;, nullable = false, length = 180)
+    private String departmentName;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = &quot;DEPARTMENT_TYPE&quot;, nullable = false, length = 40)
+    private DepartmentType departmentType;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = &quot;PARENT_DEPARTMENT_ID&quot;)
+    private Department parentDepartment;
+
+    @Column(name = &quot;LOCATION&quot;, length = 200)
+    private String location;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = &quot;STATUS&quot;, nullable = false, length = 30)
+    private DepartmentStatus status;
+
+<span class="nc" id="L49">    protected Department() {</span>
+<span class="nc" id="L50">    }</span>
+
+<span class="nc" id="L52">    public Department(String departmentCode, String departmentName, DepartmentType departmentType, Department parentDepartment, String location, DepartmentStatus status) {</span>
+<span class="nc" id="L53">        this.departmentCode = departmentCode;</span>
+<span class="nc" id="L54">        this.departmentName = departmentName;</span>
+<span class="nc" id="L55">        this.departmentType = departmentType;</span>
+<span class="nc" id="L56">        this.parentDepartment = parentDepartment;</span>
+<span class="nc" id="L57">        this.location = location;</span>
+<span class="nc" id="L58">        this.status = status;</span>
+<span class="nc" id="L59">    }</span>
+
+    public void update(String departmentCode, String departmentName, DepartmentType departmentType, Department parentDepartment, String location, DepartmentStatus status) {
+<span class="nc" id="L62">        this.departmentCode = departmentCode;</span>
+<span class="nc" id="L63">        this.departmentName = departmentName;</span>
+<span class="nc" id="L64">        this.departmentType = departmentType;</span>
+<span class="nc" id="L65">        this.parentDepartment = parentDepartment;</span>
+<span class="nc" id="L66">        this.location = location;</span>
+<span class="nc" id="L67">        this.status = status;</span>
+<span class="nc" id="L68">    }</span>
+
+    public Long getId() {
+<span class="nc" id="L71">        return id;</span>
+    }
+
+    public String getDepartmentCode() {
+<span class="nc" id="L75">        return departmentCode;</span>
+    }
+
+    public String getDepartmentName() {
+<span class="nc" id="L79">        return departmentName;</span>
+    }
+
+    public DepartmentType getDepartmentType() {
+<span class="nc" id="L83">        return departmentType;</span>
+    }
+
+    public Department getParentDepartment() {
+<span class="nc" id="L87">        return parentDepartment;</span>
+    }
+
+    public String getLocation() {
+<span class="nc" id="L91">        return location;</span>
+    }
+
+    public DepartmentStatus getStatus() {
+<span class="nc" id="L95">        return status;</span>
+    }
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

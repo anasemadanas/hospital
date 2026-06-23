@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DefaultClinicService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hospital-api</a> &gt; <a href="index.source.html" class="el_package">com.company.hospital.application.services</a> &gt; <span class="el_source">DefaultClinicService.java</span></div><h1>DefaultClinicService.java</h1><pre class="source lang-java linenums">package com.company.hospital.application.services;
+
+import com.company.hospital.api.responses.PageResponse;
+import com.company.hospital.application.dto.*;
+import com.company.hospital.domain.entities.*;
+import com.company.hospital.domain.enums.*;
+import com.company.hospital.domain.exceptions.*;
+import com.company.hospital.domain.repositories.*;
+import com.company.hospital.infrastructure.audit.AuditEventPublisher;
+import org.springframework.data.domain.*;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+
+@Service
+public class DefaultClinicService implements ClinicService {
+    private final ClinicRepositoryPort clinics; private final DepartmentRepositoryPort departments; private final CurrentUserService current; private final AuditEventPublisher audit;
+<span class="nc" id="L18">    public DefaultClinicService(ClinicRepositoryPort clinics, DepartmentRepositoryPort departments, CurrentUserService current, AuditEventPublisher audit) { this.clinics=clinics; this.departments=departments; this.current=current; this.audit=audit; }</span>
+<span class="nc bnc" id="L19" title="All 4 branches missed.">    @Transactional public ClinicResponse create(ClinicRequest r){ if(clinics.existsDuplicateCode(r.clinicCode(),null)) throw new BusinessException(&quot;DUPLICATE_CLINIC_CODE&quot;,&quot;Clinic code already exists.&quot;); Department d=dept(r.departmentId()); Clinic c=clinics.save(new Clinic(r.clinicCode(),r.clinicName(),d,r.location(),r.status()==null?ClinicStatus.ACTIVE:r.status())); audit.publish(&quot;CLINIC_MANAGEMENT&quot;,&quot;CREATE_CLINIC&quot;,&quot;Clinic&quot;,String.valueOf(c.getId())); return map(c);}</span>
+<span class="nc bnc" id="L20" title="All 4 branches missed.">    @Transactional public ClinicResponse update(Long id, ClinicRequest r){ Clinic c=load(id); if(clinics.existsDuplicateCode(r.clinicCode(),id)) throw new BusinessException(&quot;DUPLICATE_CLINIC_CODE&quot;,&quot;Clinic code already exists.&quot;); c.update(r.clinicCode(),r.clinicName(),dept(r.departmentId()),r.location(),r.status()==null?c.getStatus():r.status()); audit.publish(&quot;CLINIC_MANAGEMENT&quot;,&quot;UPDATE_CLINIC&quot;,&quot;Clinic&quot;,String.valueOf(id)); return map(clinics.save(c));}</span>
+<span class="nc" id="L21">    @Transactional(readOnly=true) public ClinicResponse get(Long id){ Clinic c=load(id); audit.publish(&quot;CLINIC_MANAGEMENT&quot;,&quot;VIEW_CLINIC&quot;,&quot;Clinic&quot;,String.valueOf(id)); return map(c);}</span>
+<span class="nc bnc" id="L22" title="All 2 branches missed.">    @Transactional(readOnly=true) public PageResponse&lt;ClinicResponse&gt; search(String q, ClinicStatus s, Pageable p){ Page&lt;Clinic&gt; page=clinics.search(StringUtils.hasText(q)?q.trim():null,s,p); return new PageResponse&lt;&gt;(page.getContent().stream().map(this::map).toList(),page.getNumber(),page.getSize(),page.getTotalElements(),page.getTotalPages());}</span>
+<span class="nc" id="L23">    @Transactional public void delete(Long id){ Clinic c=load(id); c.markDeleted(current.getCurrentUsername()); clinics.save(c); audit.publish(&quot;CLINIC_MANAGEMENT&quot;,&quot;SOFT_DELETE_CLINIC&quot;,&quot;Clinic&quot;,String.valueOf(id));}</span>
+<span class="nc" id="L24">    private Clinic load(Long id){ return clinics.findActiveById(id).orElseThrow(()-&gt;new ResourceNotFoundException(&quot;Clinic was not found.&quot;));}</span>
+<span class="nc" id="L25">    private Department dept(Long id){ return departments.findActiveById(id).orElseThrow(()-&gt;new ResourceNotFoundException(&quot;Department was not found.&quot;));}</span>
+<span class="nc" id="L26">    private ClinicResponse map(Clinic c){ return new ClinicResponse(c.getId(),c.getClinicCode(),c.getClinicName(),c.getDepartment().getId(),c.getDepartment().getDepartmentName(),c.getLocation(),c.getStatus());}</span>
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

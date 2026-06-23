@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PharmacyStock.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hospital-api</a> &gt; <a href="index.source.html" class="el_package">com.company.hospital.domain.entities</a> &gt; <span class="el_source">PharmacyStock.java</span></div><h1>PharmacyStock.java</h1><pre class="source lang-java linenums">package com.company.hospital.domain.entities;
+
+import jakarta.persistence.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+@Entity @Table(name=&quot;PHARMACY_STOCK&quot;)
+public class PharmacyStock extends AuditableEntity {
+    @Id @GeneratedValue(strategy=GenerationType.SEQUENCE,generator=&quot;pharmacy_stock_seq&quot;) @SequenceGenerator(name=&quot;pharmacy_stock_seq&quot;, sequenceName=&quot;PHARMACY_STOCK_SEQ&quot;, allocationSize=50) @Column(name=&quot;PHARMACY_STOCK_ID&quot;) private Long id;
+    @ManyToOne(fetch=FetchType.LAZY, optional=false) @JoinColumn(name=&quot;MEDICINE_ID&quot;, nullable=false) private Medicine medicine;
+    @Column(name=&quot;BATCH_NUMBER&quot;, nullable=false, length=120) private String batchNumber;
+    @Column(name=&quot;EXPIRY_DATE&quot;, nullable=false) private LocalDate expiryDate;
+    @Column(name=&quot;QUANTITY&quot;, nullable=false, precision=19, scale=4) private BigDecimal quantity;
+<span class="nc" id="L14">    protected PharmacyStock(){} public PharmacyStock(Medicine medicine,String batchNumber,LocalDate expiryDate,BigDecimal quantity){this.medicine=medicine;this.batchNumber=batchNumber;this.expiryDate=expiryDate;this.quantity=quantity;}</span>
+<span class="nc" id="L15">    public void add(BigDecimal qty){this.quantity=this.quantity.add(qty);} public void subtract(BigDecimal qty){this.quantity=this.quantity.subtract(qty);} public void setQuantity(BigDecimal quantity){this.quantity=quantity;}</span>
+<span class="nc" id="L16">    public Long getId(){return id;} public Medicine getMedicine(){return medicine;} public String getBatchNumber(){return batchNumber;} public LocalDate getExpiryDate(){return expiryDate;} public BigDecimal getQuantity(){return quantity;}</span>
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Doctor.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hospital-api</a> &gt; <a href="index.source.html" class="el_package">com.company.hospital.domain.entities</a> &gt; <span class="el_source">Doctor.java</span></div><h1>Doctor.java</h1><pre class="source lang-java linenums">package com.company.hospital.domain.entities;
+
+import com.company.hospital.domain.enums.DoctorStatus;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.SequenceGenerator;
+import jakarta.persistence.Table;
+
+import java.math.BigDecimal;
+
+@Entity
+@Table(name = &quot;DOCTOR&quot;)
+public class Doctor extends AuditableEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = &quot;doctor_seq&quot;)
+    @SequenceGenerator(name = &quot;doctor_seq&quot;, sequenceName = &quot;DOCTOR_SEQ&quot;, allocationSize = 50)
+    @Column(name = &quot;DOCTOR_ID&quot;)
+    private Long id;
+
+    @Column(name = &quot;DOCTOR_NUMBER&quot;, nullable = false, unique = true, length = 40)
+    private String doctorNumber;
+
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = &quot;STAFF_ID&quot;, nullable = false, unique = true)
+    private Staff staff;
+
+    @Column(name = &quot;SPECIALTY&quot;, nullable = false, length = 160)
+    private String specialty;
+
+    @Column(name = &quot;MEDICAL_LICENSE_NUMBER&quot;, nullable = false, unique = true, length = 120)
+    private String medicalLicenseNumber;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = &quot;CLINIC_DEPARTMENT_ID&quot;, nullable = false)
+    private Department clinicDepartment;
+
+    @Column(name = &quot;CONSULTATION_FEE&quot;, precision = 19, scale = 4)
+    private BigDecimal consultationFee;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = &quot;STATUS&quot;, nullable = false, length = 30)
+    private DoctorStatus status;
+
+<span class="nc" id="L54">    protected Doctor() {</span>
+<span class="nc" id="L55">    }</span>
+
+<span class="nc" id="L57">    public Doctor(String doctorNumber, Staff staff, String specialty, String medicalLicenseNumber, Department clinicDepartment, BigDecimal consultationFee, DoctorStatus status) {</span>
+<span class="nc" id="L58">        this.doctorNumber = doctorNumber;</span>
+<span class="nc" id="L59">        this.staff = staff;</span>
+<span class="nc" id="L60">        this.specialty = specialty;</span>
+<span class="nc" id="L61">        this.medicalLicenseNumber = medicalLicenseNumber;</span>
+<span class="nc" id="L62">        this.clinicDepartment = clinicDepartment;</span>
+<span class="nc" id="L63">        this.consultationFee = consultationFee;</span>
+<span class="nc" id="L64">        this.status = status;</span>
+<span class="nc" id="L65">    }</span>
+
+    public void update(String specialty, String medicalLicenseNumber, Department clinicDepartment, BigDecimal consultationFee, DoctorStatus status) {
+<span class="nc" id="L68">        this.specialty = specialty;</span>
+<span class="nc" id="L69">        this.medicalLicenseNumber = medicalLicenseNumber;</span>
+<span class="nc" id="L70">        this.clinicDepartment = clinicDepartment;</span>
+<span class="nc" id="L71">        this.consultationFee = consultationFee;</span>
+<span class="nc" id="L72">        this.status = status;</span>
+<span class="nc" id="L73">    }</span>
+
+    public Long getId() {
+<span class="nc" id="L76">        return id;</span>
+    }
+
+    public String getDoctorNumber() {
+<span class="nc" id="L80">        return doctorNumber;</span>
+    }
+
+    public Staff getStaff() {
+<span class="nc" id="L84">        return staff;</span>
+    }
+
+    public String getSpecialty() {
+<span class="nc" id="L88">        return specialty;</span>
+    }
+
+    public String getMedicalLicenseNumber() {
+<span class="nc" id="L92">        return medicalLicenseNumber;</span>
+    }
+
+    public Department getClinicDepartment() {
+<span class="nc" id="L96">        return clinicDepartment;</span>
+    }
+
+    public BigDecimal getConsultationFee() {
+<span class="nc" id="L100">        return consultationFee;</span>
+    }
+
+    public DoctorStatus getStatus() {
+<span class="nc" id="L104">        return status;</span>
+    }
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,10 @@
+com\company\hospital\infrastructure\audit\AuditEventPublisherTest.class
+com\company\hospital\infrastructure\security\RbacAuthorizationServiceTest.class
+com\company\hospital\infrastructure\sms\SmsProviderFactoryTest.class
+com\company\hospital\integration\OracleIntegrationTest.class
+com\company\hospital\api\controllers\SmsDeliveryControllerTest.class
+com\company\hospital\infrastructure\security\JwtServiceTest.class
+com\company\hospital\migration\MigrationContractTest.class
+com\company\hospital\infrastructure\repositories\JpaSmsRepositoriesContractTest.class
+com\company\hospital\HospitalApiApplicationTests.class
+com\company\hospital\infrastructure\sms\LocalSmsProviderTest.class

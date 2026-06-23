@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PortalController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hospital-api</a> &gt; <a href="index.source.html" class="el_package">com.company.hospital.api.controllers</a> &gt; <span class="el_source">PortalController.java</span></div><h1>PortalController.java</h1><pre class="source lang-java linenums">package com.company.hospital.api.controllers;
+
+import com.company.hospital.api.responses.*;
+import com.company.hospital.application.dto.PortalDtos.*;
+import com.company.hospital.application.services.PortalService;
+import jakarta.validation.Valid;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+public class PortalController {
+<span class="nc" id="L16"> private final PortalService service; public PortalController(PortalService service){this.service=service;}</span>
+ @PostMapping(&quot;/api/portal-links&quot;) @PreAuthorize(&quot;@rbac.hasPermission(authentication,'PLATFORM_MANAGE')&quot;)
+<span class="nc" id="L18"> public ResponseEntity&lt;ApiResponse&lt;PortalLinkResponse&gt;&gt; link(@Valid @RequestBody PortalLinkRequest request){return ResponseEntity.ok(ApiResponse.success(service.link(request)));}</span>
+
+ @GetMapping(&quot;/api/patient-portal/appointments&quot;) @PreAuthorize(&quot;@rbac.hasPermission(authentication,'PATIENT_PORTAL_ACCESS')&quot;)
+<span class="nc" id="L21"> public ResponseEntity&lt;ApiResponse&lt;PageResponse&lt;PortalItem&gt;&gt;&gt; appointments(Authentication a,@PageableDefault(size=20) Pageable p){return ok(service.patientAppointments(a.getName(),p));}</span>
+ @GetMapping(&quot;/api/patient-portal/lab-results&quot;) @PreAuthorize(&quot;@rbac.hasPermission(authentication,'PATIENT_PORTAL_ACCESS')&quot;)
+<span class="nc" id="L23"> public ResponseEntity&lt;ApiResponse&lt;PageResponse&lt;PortalItem&gt;&gt;&gt; lab(Authentication a,@PageableDefault(size=20) Pageable p){return ok(service.patientLabResults(a.getName(),p));}</span>
+ @GetMapping(&quot;/api/patient-portal/radiology-reports&quot;) @PreAuthorize(&quot;@rbac.hasPermission(authentication,'PATIENT_PORTAL_ACCESS')&quot;)
+<span class="nc" id="L25"> public ResponseEntity&lt;ApiResponse&lt;PageResponse&lt;PortalItem&gt;&gt;&gt; radiology(Authentication a,@PageableDefault(size=20) Pageable p){return ok(service.patientRadiologyResults(a.getName(),p));}</span>
+ @GetMapping(&quot;/api/patient-portal/prescriptions&quot;) @PreAuthorize(&quot;@rbac.hasPermission(authentication,'PATIENT_PORTAL_ACCESS')&quot;)
+<span class="nc" id="L27"> public ResponseEntity&lt;ApiResponse&lt;PageResponse&lt;PortalItem&gt;&gt;&gt; prescriptions(Authentication a,@PageableDefault(size=20) Pageable p){return ok(service.patientPrescriptions(a.getName(),p));}</span>
+ @GetMapping(&quot;/api/patient-portal/billing&quot;) @PreAuthorize(&quot;@rbac.hasPermission(authentication,'PATIENT_PORTAL_ACCESS')&quot;)
+<span class="nc" id="L29"> public ResponseEntity&lt;ApiResponse&lt;PageResponse&lt;PortalItem&gt;&gt;&gt; billing(Authentication a,@PageableDefault(size=20) Pageable p){return ok(service.patientBilling(a.getName(),p));}</span>
+ @GetMapping(&quot;/api/patient-portal/notifications&quot;) @PreAuthorize(&quot;@rbac.hasPermission(authentication,'PATIENT_PORTAL_ACCESS')&quot;)
+<span class="nc" id="L31"> public ResponseEntity&lt;ApiResponse&lt;PageResponse&lt;PortalItem&gt;&gt;&gt; notifications(Authentication a,@PageableDefault(size=20) Pageable p){return ok(service.patientNotifications(a.getName(),p));}</span>
+
+ @GetMapping(&quot;/api/doctor-portal/schedule&quot;) @PreAuthorize(&quot;@rbac.hasPermission(authentication,'DOCTOR_PORTAL_ACCESS')&quot;)
+<span class="nc" id="L34"> public ResponseEntity&lt;ApiResponse&lt;PageResponse&lt;PortalItem&gt;&gt;&gt; schedule(Authentication a,@PageableDefault(size=20) Pageable p){return ok(service.doctorSchedule(a.getName(),p));}</span>
+ @GetMapping(&quot;/api/doctor-portal/patients&quot;) @PreAuthorize(&quot;@rbac.hasPermission(authentication,'DOCTOR_PORTAL_ACCESS')&quot;)
+<span class="nc" id="L36"> public ResponseEntity&lt;ApiResponse&lt;PageResponse&lt;PortalItem&gt;&gt;&gt; patients(Authentication a,@PageableDefault(size=20) Pageable p){return ok(service.doctorPatients(a.getName(),p));}</span>
+ @GetMapping(&quot;/api/doctor-portal/visits&quot;) @PreAuthorize(&quot;@rbac.hasPermission(authentication,'DOCTOR_PORTAL_ACCESS')&quot;)
+<span class="nc" id="L38"> public ResponseEntity&lt;ApiResponse&lt;PageResponse&lt;PortalItem&gt;&gt;&gt; visits(Authentication a,@PageableDefault(size=20) Pageable p){return ok(service.doctorVisits(a.getName(),p));}</span>
+ @GetMapping(&quot;/api/doctor-portal/medical-records&quot;) @PreAuthorize(&quot;@rbac.hasPermission(authentication,'DOCTOR_PORTAL_ACCESS')&quot;)
+<span class="nc" id="L40"> public ResponseEntity&lt;ApiResponse&lt;PageResponse&lt;PortalItem&gt;&gt;&gt; records(Authentication a,@PageableDefault(size=20) Pageable p){return ok(service.doctorRecords(a.getName(),p));}</span>
+ @GetMapping(&quot;/api/doctor-portal/lab-orders&quot;) @PreAuthorize(&quot;@rbac.hasPermission(authentication,'DOCTOR_PORTAL_ACCESS')&quot;)
+<span class="nc" id="L42"> public ResponseEntity&lt;ApiResponse&lt;PageResponse&lt;PortalItem&gt;&gt;&gt; labOrders(Authentication a,@PageableDefault(size=20) Pageable p){return ok(service.doctorLabOrders(a.getName(),p));}</span>
+ @GetMapping(&quot;/api/doctor-portal/radiology-orders&quot;) @PreAuthorize(&quot;@rbac.hasPermission(authentication,'DOCTOR_PORTAL_ACCESS')&quot;)
+<span class="nc" id="L44"> public ResponseEntity&lt;ApiResponse&lt;PageResponse&lt;PortalItem&gt;&gt;&gt; radiologyOrders(Authentication a,@PageableDefault(size=20) Pageable p){return ok(service.doctorRadiologyOrders(a.getName(),p));}</span>
+ @GetMapping(&quot;/api/doctor-portal/prescriptions&quot;) @PreAuthorize(&quot;@rbac.hasPermission(authentication,'DOCTOR_PORTAL_ACCESS')&quot;)
+<span class="nc" id="L46"> public ResponseEntity&lt;ApiResponse&lt;PageResponse&lt;PortalItem&gt;&gt;&gt; doctorPrescriptions(Authentication a,@PageableDefault(size=20) Pageable p){return ok(service.doctorPrescriptions(a.getName(),p));}</span>
+<span class="nc" id="L47"> private ResponseEntity&lt;ApiResponse&lt;PageResponse&lt;PortalItem&gt;&gt;&gt; ok(PageResponse&lt;PortalItem&gt; data){return ResponseEntity.ok(ApiResponse.success(data));}</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,3 @@
+package com.company.hospital.infrastructure.integrations.fhir;
+import com.company.hospital.domain.exceptions.BusinessException;import org.springframework.stereotype.Component;import java.util.*;
+@Component public class FhirProviderFactory {private final Map<String,FhirProvider> providers;public FhirProviderFactory(List<FhirProvider> p){providers=p.stream().collect(java.util.stream.Collectors.toMap(x->x.name().toLowerCase(),x->x));}public FhirProvider get(String provider){var x=providers.get(provider.toLowerCase());if(x==null)throw new BusinessException("FHIR_PROVIDER_UNAVAILABLE","Configured FHIR provider is unavailable.");return x;}}

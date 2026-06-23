@@ -1,0 +1,2 @@
+package com.company.hospital.infrastructure.repositories;import com.company.hospital.domain.entities.TelemedicineEntities.*;import org.springframework.data.jpa.repository.*;import org.springframework.stereotype.Repository;
+public final class JpaTelemedicineRepositories{private JpaTelemedicineRepositories(){}@Repository public interface Consultations extends JpaRepository<Teleconsultation,Long>{}@Repository public interface WaitingEntries extends JpaRepository<WaitingRoomEntry,Long>{}}

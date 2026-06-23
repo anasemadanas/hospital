@@ -1,0 +1,59 @@
+spring:
+  application:
+    name: hospital-api
+  profiles:
+    active: dev
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+hospital:
+  application-name: hospital-api
+  integrations:
+    hl7: {enabled: ${HL7_ENABLED:false}, base-url: ${HL7_BASE_URL:}, provider: ${HL7_PROVIDER:local}}
+    fhir: {enabled: ${FHIR_ENABLED:false}, base-url: ${FHIR_BASE_URL:}, provider: ${FHIR_PROVIDER:local}}
+    pacs: {enabled: ${PACS_ENABLED:false}, base-url: ${PACS_BASE_URL:}, provider: ${PACS_PROVIDER:local}}
+    lis: {enabled: ${LIS_ENABLED:false}, base-url: ${LIS_BASE_URL:}, provider: ${LIS_PROVIDER:local}}
+    insurance: {enabled: ${INSURANCE_ENABLED:false}, base-url: ${INSURANCE_BASE_URL:}, provider: ${INSURANCE_PROVIDER:local}}
+    payment: {enabled: ${PAYMENT_ENABLED:false}, base-url: ${PAYMENT_BASE_URL:}, provider: ${PAYMENT_PROVIDER:local}}
+    national-id: {enabled: ${NATIONAL_ID_ENABLED:false}, base-url: ${NATIONAL_ID_BASE_URL:}, provider: ${NATIONAL_ID_PROVIDER:local}}
+  security:
+    jwt:
+      issuer: hospital-api
+      secret: ${JWT_SECRET:change-this-development-secret-change-this-development-secret}
+      access-token-ttl: 15m
+      refresh-token-ttl: 7d
+
+logging:
+  level:
+    root: INFO
+    com.company.hospital: INFO

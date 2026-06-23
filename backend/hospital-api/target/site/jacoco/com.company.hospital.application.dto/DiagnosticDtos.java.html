@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DiagnosticDtos.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hospital-api</a> &gt; <a href="index.source.html" class="el_package">com.company.hospital.application.dto</a> &gt; <span class="el_source">DiagnosticDtos.java</span></div><h1>DiagnosticDtos.java</h1><pre class="source lang-java linenums">package com.company.hospital.application.dto;
+
+import com.company.hospital.domain.enums.*;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+import java.math.BigDecimal;
+import java.time.*;
+import java.util.List;
+
+public final class DiagnosticDtos { private DiagnosticDtos() {}
+<span class="nc" id="L11">    public record LabTestRequest(@NotBlank @Size(max=60) String testCode,@NotBlank @Size(max=220) String testName,@Size(max=120) String sampleType,@Size(max=200) String referenceRange,BigDecimal price,boolean active){}</span>
+<span class="nc" id="L12">    public record LabTestResponse(Long id,String testCode,String testName,String sampleType,String referenceRange,BigDecimal price,boolean active){}</span>
+<span class="nc" id="L13">    public record LabOrderRequest(@NotNull Long patientId,@NotNull Long doctorId,Long visitId,@Valid @NotEmpty List&lt;Long&gt; labTestIds){}</span>
+<span class="nc" id="L14">    public record LabOrderResponse(Long id,String labOrderNumber,Long patientId,String patientName,Long doctorId,String doctorName,LocalDate orderDate,LabOrderStatus status,List&lt;LabOrderItemResponse&gt; items){}</span>
+<span class="nc" id="L15">    public record LabOrderItemResponse(Long id,Long labTestId,String testName){}</span>
+<span class="nc" id="L16">    public record LabSampleRequest(@NotNull Long labOrderId,@Size(max=120) String sampleType){}</span>
+<span class="nc" id="L17">    public record LabSampleResponse(Long id,Long labOrderId,String sampleNumber,String sampleType,Instant collectedAt){}</span>
+<span class="nc" id="L18">    public record LabResultRequest(@NotNull Long labOrderItemId,@NotNull Long labSampleId,@NotBlank @Size(max=1000) String resultValue,@Size(max=1000) String resultNotes){}</span>
+<span class="nc" id="L19">    public record LabResultResponse(Long id,Long labOrderItemId,Long labSampleId,String resultValue,String resultNotes,LabResultStatus status,Instant recordedAt,Instant approvedAt){}</span>
+<span class="nc" id="L20">    public record RadiologyExamRequest(@NotBlank @Size(max=60) String examCode,@NotBlank @Size(max=220) String examName,@NotBlank @Size(max=80) String modality,BigDecimal price,boolean active){}</span>
+<span class="nc" id="L21">    public record RadiologyExamResponse(Long id,String examCode,String examName,String modality,BigDecimal price,boolean active){}</span>
+<span class="nc" id="L22">    public record RadiologyOrderRequest(@NotNull Long patientId,@NotNull Long doctorId,Long visitId,@NotNull Long examId,@Size(max=1000) String clinicalNotes){}</span>
+<span class="nc" id="L23">    public record RadiologyOrderResponse(Long id,String radiologyOrderNumber,Long patientId,String patientName,Long doctorId,String doctorName,Long examId,String examName,LocalDate orderDate,RadiologyOrderStatus status,String clinicalNotes){}</span>
+<span class="nc" id="L24">    public record ImageReferenceRequest(@NotBlank @Size(max=60) String referenceType,@NotBlank @Size(max=500) String externalReference,@Size(max=500) String description){}</span>
+<span class="nc" id="L25">    public record RadiologyResultRequest(@NotNull Long radiologyOrderId,@NotBlank @Size(max=4000) String reportText,@Size(max=2000) String impression,@Valid List&lt;ImageReferenceRequest&gt; imageReferences){}</span>
+<span class="nc" id="L26">    public record RadiologyResultResponse(Long id,Long radiologyOrderId,String reportText,String impression,RadiologyResultStatus status,Instant recordedAt,Instant approvedAt,List&lt;ImageReferenceResponse&gt; imageReferences){}</span>
+<span class="nc" id="L27">    public record ImageReferenceResponse(Long id,String referenceType,String externalReference,String description){}</span>
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

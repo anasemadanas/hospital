@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DoctorController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hospital-api</a> &gt; <a href="index.source.html" class="el_package">com.company.hospital.api.controllers</a> &gt; <span class="el_source">DoctorController.java</span></div><h1>DoctorController.java</h1><pre class="source lang-java linenums">package com.company.hospital.api.controllers;
+
+import com.company.hospital.api.responses.ApiResponse;
+import com.company.hospital.api.responses.PageResponse;
+import com.company.hospital.application.dto.DoctorRequest;
+import com.company.hospital.application.dto.DoctorResponse;
+import com.company.hospital.application.dto.DoctorUpdateRequest;
+import com.company.hospital.application.services.DoctorService;
+import com.company.hospital.domain.enums.DoctorStatus;
+import jakarta.validation.Valid;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping(&quot;/api/doctors&quot;)
+public class DoctorController {
+
+    private final DoctorService doctorService;
+
+<span class="nc" id="L31">    public DoctorController(DoctorService doctorService) {</span>
+<span class="nc" id="L32">        this.doctorService = doctorService;</span>
+<span class="nc" id="L33">    }</span>
+
+    @PostMapping
+    @PreAuthorize(&quot;@rbac.hasPermission(authentication, 'DOCTOR_CREATE')&quot;)
+    public ResponseEntity&lt;ApiResponse&lt;DoctorResponse&gt;&gt; create(@Valid @RequestBody DoctorRequest request) {
+<span class="nc" id="L38">        return ResponseEntity.ok(ApiResponse.success(&quot;Doctor profile created successfully.&quot;, doctorService.create(request)));</span>
+    }
+
+    @PutMapping(&quot;/{id}&quot;)
+    @PreAuthorize(&quot;@rbac.hasPermission(authentication, 'DOCTOR_UPDATE')&quot;)
+    public ResponseEntity&lt;ApiResponse&lt;DoctorResponse&gt;&gt; update(@PathVariable Long id, @Valid @RequestBody DoctorUpdateRequest request) {
+<span class="nc" id="L44">        return ResponseEntity.ok(ApiResponse.success(&quot;Doctor profile updated successfully.&quot;, doctorService.update(id, request)));</span>
+    }
+
+    @GetMapping(&quot;/{id}&quot;)
+    @PreAuthorize(&quot;@rbac.hasPermission(authentication, 'DOCTOR_VIEW')&quot;)
+    public ResponseEntity&lt;ApiResponse&lt;DoctorResponse&gt;&gt; getById(@PathVariable Long id) {
+<span class="nc" id="L50">        return ResponseEntity.ok(ApiResponse.success(doctorService.getById(id)));</span>
+    }
+
+    @GetMapping
+    @PreAuthorize(&quot;@rbac.hasPermission(authentication, 'DOCTOR_SEARCH')&quot;)
+    public ResponseEntity&lt;ApiResponse&lt;PageResponse&lt;DoctorResponse&gt;&gt;&gt; search(
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) DoctorStatus status,
+            @PageableDefault(size = 20, sort = &quot;doctorNumber&quot;) Pageable pageable
+    ) {
+<span class="nc" id="L60">        return ResponseEntity.ok(ApiResponse.success(doctorService.search(search, status, pageable)));</span>
+    }
+
+    @DeleteMapping(&quot;/{id}&quot;)
+    @PreAuthorize(&quot;@rbac.hasPermission(authentication, 'DOCTOR_DELETE')&quot;)
+    public ResponseEntity&lt;ApiResponse&lt;Void&gt;&gt; softDelete(@PathVariable Long id) {
+<span class="nc" id="L66">        doctorService.softDelete(id);</span>
+<span class="nc" id="L67">        return ResponseEntity.ok(ApiResponse.success(&quot;Doctor profile deleted successfully.&quot;, null));</span>
+    }
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

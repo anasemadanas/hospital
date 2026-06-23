@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RefreshToken.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hospital-api</a> &gt; <a href="index.source.html" class="el_package">com.company.hospital.domain.entities</a> &gt; <span class="el_source">RefreshToken.java</span></div><h1>RefreshToken.java</h1><pre class="source lang-java linenums">package com.company.hospital.domain.entities;
+
+import com.company.hospital.domain.enums.RefreshTokenStatus;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.SequenceGenerator;
+import jakarta.persistence.Table;
+
+import java.time.Instant;
+
+@Entity
+@Table(name = &quot;REFRESH_TOKEN&quot;)
+public class RefreshToken extends AuditableEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = &quot;refresh_token_seq&quot;)
+    @SequenceGenerator(name = &quot;refresh_token_seq&quot;, sequenceName = &quot;REFRESH_TOKEN_SEQ&quot;, allocationSize = 50)
+    @Column(name = &quot;REFRESH_TOKEN_ID&quot;)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = &quot;USER_ID&quot;, nullable = false)
+    private UserAccount userAccount;
+
+    @Column(name = &quot;TOKEN_HASH&quot;, nullable = false, unique = true, length = 255)
+    private String tokenHash;
+
+    @Column(name = &quot;EXPIRES_AT&quot;, nullable = false)
+    private Instant expiresAt;
+
+    @Column(name = &quot;REVOKED_AT&quot;)
+    private Instant revokedAt;
+
+    @Column(name = &quot;REVOKE_REASON&quot;, length = 300)
+    private String revokeReason;
+
+<span class="nc" id="L45">    @Enumerated(EnumType.STRING)</span>
+    @Column(name = &quot;STATUS&quot;, nullable = false, length = 30)
+    private RefreshTokenStatus status = RefreshTokenStatus.ACTIVE;
+
+<span class="nc" id="L49">    protected RefreshToken() {</span>
+<span class="nc" id="L50">    }</span>
+
+<span class="nc" id="L52">    public RefreshToken(UserAccount userAccount, String tokenHash, Instant expiresAt) {</span>
+<span class="nc" id="L53">        this.userAccount = userAccount;</span>
+<span class="nc" id="L54">        this.tokenHash = tokenHash;</span>
+<span class="nc" id="L55">        this.expiresAt = expiresAt;</span>
+<span class="nc" id="L56">    }</span>
+
+    public Long getId() {
+<span class="nc" id="L59">        return id;</span>
+    }
+
+    public UserAccount getUserAccount() {
+<span class="nc" id="L63">        return userAccount;</span>
+    }
+
+    public String getTokenHash() {
+<span class="nc" id="L67">        return tokenHash;</span>
+    }
+
+    public Instant getExpiresAt() {
+<span class="nc" id="L71">        return expiresAt;</span>
+    }
+
+    public RefreshTokenStatus getStatus() {
+<span class="nc" id="L75">        return status;</span>
+    }
+
+    public Instant getRevokedAt() {
+<span class="nc" id="L79">        return revokedAt;</span>
+    }
+
+    public String getRevokeReason() {
+<span class="nc" id="L83">        return revokeReason;</span>
+    }
+
+    public boolean isUsable() {
+<span class="nc bnc" id="L87" title="All 4 branches missed.">        return status == RefreshTokenStatus.ACTIVE &amp;&amp; expiresAt.isAfter(Instant.now());</span>
+    }
+
+    public void revoke(String reason) {
+<span class="nc" id="L91">        this.status = RefreshTokenStatus.REVOKED;</span>
+<span class="nc" id="L92">        this.revokedAt = Instant.now();</span>
+<span class="nc" id="L93">        this.revokeReason = reason;</span>
+<span class="nc" id="L94">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

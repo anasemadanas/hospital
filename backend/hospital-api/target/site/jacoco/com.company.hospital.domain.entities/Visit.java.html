@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Visit.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hospital-api</a> &gt; <a href="index.source.html" class="el_package">com.company.hospital.domain.entities</a> &gt; <span class="el_source">Visit.java</span></div><h1>Visit.java</h1><pre class="source lang-java linenums">package com.company.hospital.domain.entities;
+
+import com.company.hospital.domain.enums.*;
+import jakarta.persistence.*;
+import java.time.*;
+
+@Entity
+@Table(name = &quot;VISIT&quot;)
+public class Visit extends AuditableEntity {
+    @Id @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = &quot;visit_seq&quot;)
+    @SequenceGenerator(name = &quot;visit_seq&quot;, sequenceName = &quot;VISIT_SEQ&quot;, allocationSize = 50)
+    @Column(name = &quot;VISIT_ID&quot;) private Long id;
+    @Column(name = &quot;VISIT_NUMBER&quot;, nullable = false, unique = true, length = 40) private String visitNumber;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false) @JoinColumn(name = &quot;MEDICAL_RECORD_ID&quot;, nullable = false) private MedicalRecord medicalRecord;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false) @JoinColumn(name = &quot;PATIENT_ID&quot;, nullable = false) private Patient patient;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false) @JoinColumn(name = &quot;DOCTOR_ID&quot;, nullable = false) private Doctor doctor;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false) @JoinColumn(name = &quot;DEPARTMENT_ID&quot;, nullable = false) private Department department;
+    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = &quot;APPOINTMENT_ID&quot;) private Appointment appointment;
+    @Column(name = &quot;VISIT_DATE&quot;, nullable = false) private LocalDate visitDate;
+    @Column(name = &quot;STARTED_AT&quot;, nullable = false) private Instant startedAt;
+    @Column(name = &quot;ENDED_AT&quot;) private Instant endedAt;
+    @Enumerated(EnumType.STRING) @Column(name = &quot;VISIT_TYPE&quot;, nullable = false, length = 30) private VisitType visitType;
+    @Enumerated(EnumType.STRING) @Column(name = &quot;STATUS&quot;, nullable = false, length = 30) private VisitStatus status;
+    @Column(name = &quot;CHIEF_COMPLAINT&quot;, length = 1000) private String chiefComplaint;
+<span class="nc" id="L25">    protected Visit() {}</span>
+<span class="nc" id="L26">    public Visit(String visitNumber, MedicalRecord medicalRecord, Patient patient, Doctor doctor, Department department, Appointment appointment, LocalDate visitDate, VisitType visitType, String chiefComplaint) {</span>
+<span class="nc" id="L27">        this.visitNumber=visitNumber; this.medicalRecord=medicalRecord; this.patient=patient; this.doctor=doctor; this.department=department; this.appointment=appointment; this.visitDate=visitDate; this.startedAt=Instant.now(); this.visitType=visitType; this.status=VisitStatus.OPEN; this.chiefComplaint=chiefComplaint;</span>
+<span class="nc" id="L28">    }</span>
+<span class="nc bnc" id="L29" title="All 2 branches missed.">    public void updateStatus(VisitStatus status){this.status=status; if(status==VisitStatus.COMPLETED) this.endedAt=Instant.now();}</span>
+<span class="nc" id="L30">    public Long getId(){return id;} public String getVisitNumber(){return visitNumber;} public MedicalRecord getMedicalRecord(){return medicalRecord;} public Patient getPatient(){return patient;} public Doctor getDoctor(){return doctor;} public Department getDepartment(){return department;} public Appointment getAppointment(){return appointment;} public LocalDate getVisitDate(){return visitDate;} public Instant getStartedAt(){return startedAt;} public Instant getEndedAt(){return endedAt;} public VisitType getVisitType(){return visitType;} public VisitStatus getStatus(){return status;} public String getChiefComplaint(){return chiefComplaint;}</span>
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

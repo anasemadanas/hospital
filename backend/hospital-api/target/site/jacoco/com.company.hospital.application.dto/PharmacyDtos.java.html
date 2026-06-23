@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PharmacyDtos.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hospital-api</a> &gt; <a href="index.source.html" class="el_package">com.company.hospital.application.dto</a> &gt; <span class="el_source">PharmacyDtos.java</span></div><h1>PharmacyDtos.java</h1><pre class="source lang-java linenums">package com.company.hospital.application.dto;
+
+import com.company.hospital.domain.enums.*;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+import java.math.BigDecimal;
+import java.time.*;
+import java.util.List;
+
+public final class PharmacyDtos { private PharmacyDtos() {}
+<span class="nc" id="L11">    public record CategoryRequest(@NotBlank @Size(max=50) String categoryCode, @NotBlank @Size(max=160) String categoryName) {}</span>
+<span class="nc" id="L12">    public record UnitRequest(@NotBlank @Size(max=50) String unitCode, @NotBlank @Size(max=120) String unitName) {}</span>
+<span class="nc" id="L13">    public record SupplierRequest(@NotBlank @Size(max=50) String supplierCode, @NotBlank @Size(max=180) String supplierName, @Size(max=40) String phoneNumber, @Email @Size(max=160) String email, @Size(max=500) String address) {}</span>
+<span class="nc" id="L14">    public record MedicineRequest(@NotBlank @Size(max=60) String medicineCode, @NotBlank @Size(max=220) String medicineName, @NotNull Long categoryId, @NotNull Long unitId, @Size(max=220) String genericName, @Size(max=120) String strength, @NotNull @DecimalMin(&quot;0.00&quot;) BigDecimal minimumStock, MedicineStatus status) {}</span>
+<span class="nc" id="L15">    public record StockRequest(@NotNull Long medicineId, @NotBlank @Size(max=120) String batchNumber, @NotNull @Future LocalDate expiryDate, @NotNull @DecimalMin(&quot;0.01&quot;) BigDecimal quantity, @Size(max=120) String reference, @Size(max=500) String notes) {}</span>
+<span class="nc" id="L16">    public record StockAdjustRequest(@NotNull Long stockId, @NotNull @DecimalMin(&quot;0.00&quot;) BigDecimal newQuantity, @Size(max=120) String reference, @Size(max=500) String notes) {}</span>
+<span class="nc" id="L17">    public record DispenseRequest(@NotNull Long prescriptionId, @Valid @NotEmpty List&lt;DispenseItemRequest&gt; items) {}</span>
+<span class="nc" id="L18">    public record DispenseItemRequest(@NotNull Long medicineId, @NotNull Long stockId, @NotNull @DecimalMin(&quot;0.01&quot;) BigDecimal quantity) {}</span>
+<span class="nc" id="L19">    public record SimpleResponse(Long id, String code, String name) {}</span>
+<span class="nc" id="L20">    public record MedicineResponse(Long id, String medicineCode, String medicineName, Long categoryId, String categoryName, Long unitId, String unitName, String genericName, String strength, BigDecimal minimumStock, MedicineStatus status) {}</span>
+<span class="nc" id="L21">    public record StockResponse(Long id, Long medicineId, String medicineName, String batchNumber, LocalDate expiryDate, BigDecimal quantity) {}</span>
+<span class="nc" id="L22">    public record MovementResponse(Long id, Long stockId, Long medicineId, String medicineName, StockMovementType movementType, BigDecimal quantity, Instant movementAt, String reference, String notes) {}</span>
+<span class="nc" id="L23">    public record DispenseResponse(Long id, String dispenseOrderNumber, Long prescriptionId, Long patientId, String patientName, DispenseOrderStatus status, Instant dispensedAt, List&lt;DispenseItemResponse&gt; items) {}</span>
+<span class="nc" id="L24">    public record DispenseItemResponse(Long id, Long medicineId, String medicineName, Long stockId, BigDecimal quantity) {}</span>
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

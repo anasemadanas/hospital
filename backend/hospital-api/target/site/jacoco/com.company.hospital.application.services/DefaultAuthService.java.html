@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DefaultAuthService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hospital-api</a> &gt; <a href="index.source.html" class="el_package">com.company.hospital.application.services</a> &gt; <span class="el_source">DefaultAuthService.java</span></div><h1>DefaultAuthService.java</h1><pre class="source lang-java linenums">package com.company.hospital.application.services;
+
+import com.company.hospital.application.dto.AuthResponse;
+import com.company.hospital.application.dto.CurrentUserResponse;
+import com.company.hospital.application.dto.IssuedRefreshToken;
+import com.company.hospital.application.dto.LoginRequest;
+import com.company.hospital.application.dto.RefreshTokenRequest;
+import com.company.hospital.application.dto.TokenPairDto;
+import com.company.hospital.domain.entities.RefreshToken;
+import com.company.hospital.domain.entities.UserAccount;
+import com.company.hospital.domain.exceptions.BusinessException;
+import com.company.hospital.domain.repositories.UserAccountRepositoryPort;
+import com.company.hospital.infrastructure.security.JwtProperties;
+import com.company.hospital.infrastructure.security.JwtService;
+import com.company.hospital.infrastructure.security.Sha256TokenHasher;
+import com.company.hospital.infrastructure.security.UserPrincipal;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+
+@Service
+public class DefaultAuthService implements AuthService {
+
+    private final AuthenticationManager authenticationManager;
+    private final JwtService jwtService;
+    private final JwtProperties jwtProperties;
+    private final RefreshTokenService refreshTokenService;
+    private final UserAccountRepositoryPort userAccountRepository;
+    private final CurrentUserService currentUserService;
+    private final Sha256TokenHasher tokenHasher;
+
+    public DefaultAuthService(
+            AuthenticationManager authenticationManager,
+            JwtService jwtService,
+            JwtProperties jwtProperties,
+            RefreshTokenService refreshTokenService,
+            UserAccountRepositoryPort userAccountRepository,
+            CurrentUserService currentUserService,
+            Sha256TokenHasher tokenHasher
+<span class="nc" id="L45">    ) {</span>
+<span class="nc" id="L46">        this.authenticationManager = authenticationManager;</span>
+<span class="nc" id="L47">        this.jwtService = jwtService;</span>
+<span class="nc" id="L48">        this.jwtProperties = jwtProperties;</span>
+<span class="nc" id="L49">        this.refreshTokenService = refreshTokenService;</span>
+<span class="nc" id="L50">        this.userAccountRepository = userAccountRepository;</span>
+<span class="nc" id="L51">        this.currentUserService = currentUserService;</span>
+<span class="nc" id="L52">        this.tokenHasher = tokenHasher;</span>
+<span class="nc" id="L53">    }</span>
+
+    @Override
+    @Transactional
+    public AuthResponse login(LoginRequest request) {
+<span class="nc" id="L58">        Authentication authentication = authenticationManager.authenticate(</span>
+<span class="nc" id="L59">                new UsernamePasswordAuthenticationToken(request.username(), request.password())</span>
+        );
+<span class="nc" id="L61">        SecurityContextHolder.getContext().setAuthentication(authentication);</span>
+<span class="nc" id="L62">        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();</span>
+<span class="nc" id="L63">        UserAccount userAccount = userAccountRepository.findWithAuthoritiesById(principal.getUserId())</span>
+<span class="nc" id="L64">                .orElseThrow(() -&gt; new BusinessException(&quot;AUTH_USER_NOT_FOUND&quot;, &quot;Authenticated user could not be loaded.&quot;));</span>
+
+<span class="nc" id="L66">        TokenPairDto tokens = issueTokens(new UserPrincipal(userAccount));</span>
+<span class="nc" id="L67">        CurrentUserResponse currentUser = currentUserService.getCurrentUser();</span>
+<span class="nc" id="L68">        return new AuthResponse(tokens, currentUser);</span>
+    }
+
+    @Override
+    @Transactional
+    public TokenPairDto refreshToken(RefreshTokenRequest request) {
+<span class="nc" id="L74">        String tokenHash = tokenHasher.hash(request.refreshToken());</span>
+<span class="nc" id="L75">        RefreshToken existingToken = refreshTokenService.findValidToken(tokenHash)</span>
+<span class="nc" id="L76">                .orElseThrow(() -&gt; new BusinessException(&quot;INVALID_REFRESH_TOKEN&quot;, &quot;Refresh token is invalid or expired.&quot;));</span>
+<span class="nc" id="L77">        existingToken.revoke(&quot;ROTATED&quot;);</span>
+
+<span class="nc" id="L79">        Long userId = existingToken.getUserAccount().getId();</span>
+<span class="nc" id="L80">        UserAccount userAccount = userAccountRepository.findWithAuthoritiesById(userId)</span>
+<span class="nc" id="L81">                .orElseThrow(() -&gt; new BusinessException(&quot;AUTH_USER_NOT_FOUND&quot;, &quot;Authenticated user could not be loaded.&quot;));</span>
+<span class="nc" id="L82">        return issueTokens(new UserPrincipal(userAccount));</span>
+    }
+
+    @Override
+    @Transactional
+    public void logout(String refreshToken) {
+<span class="nc" id="L88">        refreshTokenService.revoke(tokenHasher.hash(refreshToken), &quot;LOGOUT&quot;);</span>
+<span class="nc" id="L89">        SecurityContextHolder.clearContext();</span>
+<span class="nc" id="L90">    }</span>
+
+    private TokenPairDto issueTokens(UserPrincipal principal) {
+<span class="nc" id="L93">        Instant refreshExpiresAt = Instant.now().plus(jwtProperties.getRefreshTokenTtl());</span>
+<span class="nc" id="L94">        UserAccount userAccount = userAccountRepository.findWithAuthoritiesById(principal.getUserId())</span>
+<span class="nc" id="L95">                .orElseThrow(() -&gt; new BusinessException(&quot;AUTH_USER_NOT_FOUND&quot;, &quot;Authenticated user could not be loaded.&quot;));</span>
+<span class="nc" id="L96">        IssuedRefreshToken issuedRefreshToken = refreshTokenService.issue(userAccount, refreshExpiresAt);</span>
+<span class="nc" id="L97">        return new TokenPairDto(</span>
+<span class="nc" id="L98">                jwtService.generateAccessToken(new UserPrincipal(userAccount)),</span>
+<span class="nc" id="L99">                issuedRefreshToken.rawToken(),</span>
+<span class="nc" id="L100">                jwtService.getAccessTokenExpiry(),</span>
+<span class="nc" id="L101">                issuedRefreshToken.expiresAt()</span>
+        );
+    }
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

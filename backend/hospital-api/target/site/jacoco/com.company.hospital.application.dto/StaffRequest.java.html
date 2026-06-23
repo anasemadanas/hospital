@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>StaffRequest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hospital-api</a> &gt; <a href="index.source.html" class="el_package">com.company.hospital.application.dto</a> &gt; <span class="el_source">StaffRequest.java</span></div><h1>StaffRequest.java</h1><pre class="source lang-java linenums">package com.company.hospital.application.dto;
+
+import com.company.hospital.domain.enums.EmploymentStatus;
+import com.company.hospital.domain.enums.Gender;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Past;
+import jakarta.validation.constraints.PastOrPresent;
+import jakarta.validation.constraints.Size;
+
+import java.time.LocalDate;
+
+<span class="nc" id="L14">public record StaffRequest(</span>
+        @NotBlank
+        @Size(max = 220)
+        String fullName,
+
+        @NotBlank
+        @Size(max = 80)
+        String nationalIdPassportNumber,
+
+        @NotNull
+        Gender gender,
+
+        @NotNull
+        @Past
+        LocalDate dateOfBirth,
+
+        @NotBlank
+        @Size(max = 40)
+        String phoneNumber,
+
+        @Email
+        @Size(max = 160)
+        String email,
+
+        @Size(max = 500)
+        String address,
+
+        @NotNull
+        @PastOrPresent
+        LocalDate hireDate,
+
+        EmploymentStatus employmentStatus,
+
+        @NotNull
+        Long departmentId,
+
+        @NotBlank
+        @Size(max = 160)
+        String jobTitle
+) {
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

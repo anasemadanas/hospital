@@ -1,0 +1,3 @@
+package com.company.hospital.infrastructure.integrations.fhir;
+import com.company.hospital.domain.exceptions.BusinessException;import java.util.*;
+public record FhirResource(String resourceType,Map<String,Object> resource){public FhirResource{if(resourceType==null||!Set.of("Patient","Practitioner","Appointment","Encounter","Observation","DiagnosticReport","MedicationRequest","ServiceRequest").contains(resourceType))throw new BusinessException("UNSUPPORTED_FHIR_RESOURCE","Unsupported FHIR R4 foundation resource type.");if(resource==null)throw new BusinessException("FHIR_RESOURCE_REQUIRED","FHIR resource content is required.");}public Map<String,Object> normalized(){var out=new HashMap<>(resource);out.put("resourceType",resourceType);return out;}}

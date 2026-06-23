@@ -1,0 +1,3 @@
+package com.company.hospital.infrastructure.jobs;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;import org.springframework.boot.autoconfigure.condition.*;import org.springframework.stereotype.Component;import java.util.*;
+@Component@ConditionalOnProperty(prefix="hospital.ha",name="rabbit-enabled",havingValue="true")public class RabbitBackgroundJobPublisher implements BackgroundJobPublisher{private final RabbitTemplate rabbit;public RabbitBackgroundJobPublisher(RabbitTemplate r){rabbit=r;}public void publish(String type,String correlation,String payload){rabbit.convertAndSend("hospital.jobs",type,Map.of("jobType",type,"correlationId",correlation,"payloadReference",payload));}}

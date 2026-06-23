@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>VitalSigns.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hospital-api</a> &gt; <a href="index.source.html" class="el_package">com.company.hospital.domain.entities</a> &gt; <span class="el_source">VitalSigns.java</span></div><h1>VitalSigns.java</h1><pre class="source lang-java linenums">package com.company.hospital.domain.entities;
+
+import jakarta.persistence.*;
+import java.math.BigDecimal;
+import java.time.Instant;
+
+@Entity @Table(name=&quot;VITAL_SIGNS&quot;)
+public class VitalSigns extends AuditableEntity {
+    @Id @GeneratedValue(strategy=GenerationType.SEQUENCE,generator=&quot;vital_signs_seq&quot;) @SequenceGenerator(name=&quot;vital_signs_seq&quot;, sequenceName=&quot;VITAL_SIGNS_SEQ&quot;, allocationSize=50) @Column(name=&quot;VITAL_SIGNS_ID&quot;) private Long id;
+    @ManyToOne(fetch=FetchType.LAZY, optional=false) @JoinColumn(name=&quot;VISIT_ID&quot;, nullable=false) private Visit visit;
+    @Column(name=&quot;RECORDED_AT&quot;, nullable=false) private Instant recordedAt;
+    @Column(name=&quot;TEMPERATURE&quot;, precision=5, scale=2) private BigDecimal temperature;
+    @Column(name=&quot;SYSTOLIC_BP&quot;) private Integer systolicBloodPressure;
+    @Column(name=&quot;DIASTOLIC_BP&quot;) private Integer diastolicBloodPressure;
+    @Column(name=&quot;HEART_RATE&quot;) private Integer heartRate;
+    @Column(name=&quot;RESPIRATORY_RATE&quot;) private Integer respiratoryRate;
+    @Column(name=&quot;OXYGEN_SATURATION&quot;) private Integer oxygenSaturation;
+    @Column(name=&quot;WEIGHT&quot;, precision=7, scale=2) private BigDecimal weight;
+    @Column(name=&quot;HEIGHT&quot;, precision=7, scale=2) private BigDecimal height;
+<span class="nc" id="L20">    protected VitalSigns(){} public VitalSigns(Visit visit, BigDecimal temperature, Integer systolicBloodPressure, Integer diastolicBloodPressure, Integer heartRate, Integer respiratoryRate, Integer oxygenSaturation, BigDecimal weight, BigDecimal height){this.visit=visit;this.recordedAt=Instant.now();this.temperature=temperature;this.systolicBloodPressure=systolicBloodPressure;this.diastolicBloodPressure=diastolicBloodPressure;this.heartRate=heartRate;this.respiratoryRate=respiratoryRate;this.oxygenSaturation=oxygenSaturation;this.weight=weight;this.height=height;}</span>
+<span class="nc" id="L21">    public Long getId(){return id;} public Visit getVisit(){return visit;} public Instant getRecordedAt(){return recordedAt;} public BigDecimal getTemperature(){return temperature;} public Integer getSystolicBloodPressure(){return systolicBloodPressure;} public Integer getDiastolicBloodPressure(){return diastolicBloodPressure;} public Integer getHeartRate(){return heartRate;} public Integer getRespiratoryRate(){return respiratoryRate;} public Integer getOxygenSaturation(){return oxygenSaturation;} public BigDecimal getWeight(){return weight;} public BigDecimal getHeight(){return height;}</span>
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

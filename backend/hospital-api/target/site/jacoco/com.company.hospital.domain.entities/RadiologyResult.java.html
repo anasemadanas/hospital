@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RadiologyResult.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hospital-api</a> &gt; <a href="index.source.html" class="el_package">com.company.hospital.domain.entities</a> &gt; <span class="el_source">RadiologyResult.java</span></div><h1>RadiologyResult.java</h1><pre class="source lang-java linenums">package com.company.hospital.domain.entities;
+
+import com.company.hospital.domain.enums.RadiologyResultStatus;
+import jakarta.persistence.*;
+import java.time.Instant;
+import java.util.*;
+
+@Entity @Table(name=&quot;RADIOLOGY_RESULT&quot;)
+public class RadiologyResult extends AuditableEntity {
+    @Id @GeneratedValue(strategy=GenerationType.SEQUENCE,generator=&quot;radiology_result_seq&quot;) @SequenceGenerator(name=&quot;radiology_result_seq&quot;,sequenceName=&quot;RADIOLOGY_RESULT_SEQ&quot;,allocationSize=50) @Column(name=&quot;RADIOLOGY_RESULT_ID&quot;) private Long id;
+    @ManyToOne(fetch=FetchType.LAZY,optional=false) @JoinColumn(name=&quot;RADIOLOGY_ORDER_ID&quot;,nullable=false) private RadiologyOrder radiologyOrder;
+    @Column(name=&quot;REPORT_TEXT&quot;,nullable=false,length=4000) private String reportText;
+    @Column(name=&quot;IMPRESSION&quot;,length=2000) private String impression;
+    @Enumerated(EnumType.STRING) @Column(name=&quot;STATUS&quot;,nullable=false,length=30) private RadiologyResultStatus status;
+    @Column(name=&quot;RECORDED_AT&quot;,nullable=false) private Instant recordedAt;
+    @Column(name=&quot;APPROVED_AT&quot;) private Instant approvedAt;
+<span class="nc" id="L17">    @OneToMany(mappedBy=&quot;radiologyResult&quot;,cascade=CascadeType.ALL,orphanRemoval=true,fetch=FetchType.LAZY) private List&lt;RadiologyImageReference&gt; imageReferences=new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L18">    protected RadiologyResult(){} public RadiologyResult(RadiologyOrder order,String report,String impression){this.radiologyOrder=order;this.reportText=report;this.impression=impression;this.status=RadiologyResultStatus.RECORDED;this.recordedAt=Instant.now();}</span>
+<span class="nc" id="L19">    public void addImage(RadiologyImageReference ref){ref.assignResult(this);imageReferences.add(ref);} public void approve(){this.status=RadiologyResultStatus.APPROVED;this.approvedAt=Instant.now();}</span>
+<span class="nc" id="L20">    public Long getId(){return id;} public RadiologyOrder getRadiologyOrder(){return radiologyOrder;} public String getReportText(){return reportText;} public String getImpression(){return impression;} public RadiologyResultStatus getStatus(){return status;} public Instant getRecordedAt(){return recordedAt;} public Instant getApprovedAt(){return approvedAt;} public List&lt;RadiologyImageReference&gt; getImageReferences(){return imageReferences;}</span>
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

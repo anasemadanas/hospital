@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Patient.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hospital-api</a> &gt; <a href="index.source.html" class="el_package">com.company.hospital.domain.entities</a> &gt; <span class="el_source">Patient.java</span></div><h1>Patient.java</h1><pre class="source lang-java linenums">package com.company.hospital.domain.entities;
+
+import com.company.hospital.domain.enums.BloodType;
+import com.company.hospital.domain.enums.Gender;
+import com.company.hospital.domain.enums.MaritalStatus;
+import com.company.hospital.domain.enums.PatientStatus;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.SequenceGenerator;
+import jakarta.persistence.Table;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = &quot;PATIENT&quot;)
+public class Patient extends AuditableEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = &quot;patient_seq&quot;)
+    @SequenceGenerator(name = &quot;patient_seq&quot;, sequenceName = &quot;PATIENT_SEQ&quot;, allocationSize = 50)
+    @Column(name = &quot;PATIENT_ID&quot;)
+    private Long id;
+
+    @Column(name = &quot;PATIENT_NUMBER&quot;, nullable = false, unique = true, length = 40)
+    private String patientNumber;
+
+    @Column(name = &quot;NATIONAL_ID_PASSPORT_NO&quot;, nullable = false, unique = true, length = 80)
+    private String nationalIdPassportNumber;
+
+    @Column(name = &quot;FULL_NAME&quot;, nullable = false, length = 250)
+    private String fullName;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = &quot;GENDER&quot;, nullable = false, length = 20)
+    private Gender gender;
+
+    @Column(name = &quot;DATE_OF_BIRTH&quot;, nullable = false)
+    private LocalDate dateOfBirth;
+
+    @Column(name = &quot;NATIONALITY&quot;, length = 100)
+    private String nationality;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = &quot;BLOOD_TYPE&quot;, length = 30)
+    private BloodType bloodType;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = &quot;MARITAL_STATUS&quot;, length = 30)
+    private MaritalStatus maritalStatus;
+
+    @Column(name = &quot;REGISTRATION_DATE&quot;, nullable = false)
+    private Instant registrationDate;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = &quot;STATUS&quot;, nullable = false, length = 30)
+    private PatientStatus status;
+
+<span class="nc" id="L69">    @OneToMany(mappedBy = &quot;patient&quot;, cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)</span>
+    private List&lt;PatientContact&gt; contacts = new ArrayList&lt;&gt;();
+
+<span class="nc" id="L72">    @OneToMany(mappedBy = &quot;patient&quot;, cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)</span>
+    private List&lt;PatientEmergencyContact&gt; emergencyContacts = new ArrayList&lt;&gt;();
+
+<span class="nc" id="L75">    @OneToMany(mappedBy = &quot;patient&quot;, cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)</span>
+    private List&lt;PatientInsurance&gt; insurances = new ArrayList&lt;&gt;();
+
+<span class="nc" id="L78">    @OneToMany(mappedBy = &quot;patient&quot;, cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)</span>
+    private List&lt;PatientDocument&gt; documents = new ArrayList&lt;&gt;();
+
+<span class="nc" id="L81">    @OneToMany(mappedBy = &quot;patient&quot;, cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)</span>
+    private List&lt;PatientMedicalIdentifier&gt; medicalIdentifiers = new ArrayList&lt;&gt;();
+
+<span class="nc" id="L84">    protected Patient() {</span>
+<span class="nc" id="L85">    }</span>
+
+    public Patient(
+            String patientNumber,
+            String nationalIdPassportNumber,
+            String fullName,
+            Gender gender,
+            LocalDate dateOfBirth,
+            String nationality,
+            BloodType bloodType,
+            MaritalStatus maritalStatus,
+            PatientStatus status
+<span class="nc" id="L97">    ) {</span>
+<span class="nc" id="L98">        this.patientNumber = patientNumber;</span>
+<span class="nc" id="L99">        this.nationalIdPassportNumber = nationalIdPassportNumber;</span>
+<span class="nc" id="L100">        this.fullName = fullName;</span>
+<span class="nc" id="L101">        this.gender = gender;</span>
+<span class="nc" id="L102">        this.dateOfBirth = dateOfBirth;</span>
+<span class="nc" id="L103">        this.nationality = nationality;</span>
+<span class="nc" id="L104">        this.bloodType = bloodType;</span>
+<span class="nc" id="L105">        this.maritalStatus = maritalStatus;</span>
+<span class="nc" id="L106">        this.registrationDate = Instant.now();</span>
+<span class="nc" id="L107">        this.status = status;</span>
+<span class="nc" id="L108">    }</span>
+
+    public void update(
+            String nationalIdPassportNumber,
+            String fullName,
+            Gender gender,
+            LocalDate dateOfBirth,
+            String nationality,
+            BloodType bloodType,
+            MaritalStatus maritalStatus,
+            PatientStatus status
+    ) {
+<span class="nc" id="L120">        this.nationalIdPassportNumber = nationalIdPassportNumber;</span>
+<span class="nc" id="L121">        this.fullName = fullName;</span>
+<span class="nc" id="L122">        this.gender = gender;</span>
+<span class="nc" id="L123">        this.dateOfBirth = dateOfBirth;</span>
+<span class="nc" id="L124">        this.nationality = nationality;</span>
+<span class="nc" id="L125">        this.bloodType = bloodType;</span>
+<span class="nc" id="L126">        this.maritalStatus = maritalStatus;</span>
+<span class="nc" id="L127">        this.status = status;</span>
+<span class="nc" id="L128">    }</span>
+
+    public Long getId() {
+<span class="nc" id="L131">        return id;</span>
+    }
+
+    public String getPatientNumber() {
+<span class="nc" id="L135">        return patientNumber;</span>
+    }
+
+    public String getNationalIdPassportNumber() {
+<span class="nc" id="L139">        return nationalIdPassportNumber;</span>
+    }
+
+    public String getFullName() {
+<span class="nc" id="L143">        return fullName;</span>
+    }
+
+    public Gender getGender() {
+<span class="nc" id="L147">        return gender;</span>
+    }
+
+    public LocalDate getDateOfBirth() {
+<span class="nc" id="L151">        return dateOfBirth;</span>
+    }
+
+    public String getNationality() {
+<span class="nc" id="L155">        return nationality;</span>
+    }
+
+    public BloodType getBloodType() {
+<span class="nc" id="L159">        return bloodType;</span>
+    }
+
+    public MaritalStatus getMaritalStatus() {
+<span class="nc" id="L163">        return maritalStatus;</span>
+    }
+
+    public Instant getRegistrationDate() {
+<span class="nc" id="L167">        return registrationDate;</span>
+    }
+
+    public PatientStatus getStatus() {
+<span class="nc" id="L171">        return status;</span>
+    }
+
+    public List&lt;PatientContact&gt; getContacts() {
+<span class="nc" id="L175">        return contacts;</span>
+    }
+
+    public List&lt;PatientEmergencyContact&gt; getEmergencyContacts() {
+<span class="nc" id="L179">        return emergencyContacts;</span>
+    }
+
+    public List&lt;PatientInsurance&gt; getInsurances() {
+<span class="nc" id="L183">        return insurances;</span>
+    }
+
+    public List&lt;PatientDocument&gt; getDocuments() {
+<span class="nc" id="L187">        return documents;</span>
+    }
+
+    public List&lt;PatientMedicalIdentifier&gt; getMedicalIdentifiers() {
+<span class="nc" id="L191">        return medicalIdentifiers;</span>
+    }
+
+    public void replaceContacts(List&lt;PatientContact&gt; replacement) {
+<span class="nc" id="L195">        contacts.clear();</span>
+<span class="nc" id="L196">        replacement.forEach(this::addContact);</span>
+<span class="nc" id="L197">    }</span>
+
+    public void replaceEmergencyContacts(List&lt;PatientEmergencyContact&gt; replacement) {
+<span class="nc" id="L200">        emergencyContacts.clear();</span>
+<span class="nc" id="L201">        replacement.forEach(this::addEmergencyContact);</span>
+<span class="nc" id="L202">    }</span>
+
+    public void replaceInsurances(List&lt;PatientInsurance&gt; replacement) {
+<span class="nc" id="L205">        insurances.clear();</span>
+<span class="nc" id="L206">        replacement.forEach(this::addInsurance);</span>
+<span class="nc" id="L207">    }</span>
+
+    public void replaceDocuments(List&lt;PatientDocument&gt; replacement) {
+<span class="nc" id="L210">        documents.clear();</span>
+<span class="nc" id="L211">        replacement.forEach(this::addDocument);</span>
+<span class="nc" id="L212">    }</span>
+
+    public void replaceMedicalIdentifiers(List&lt;PatientMedicalIdentifier&gt; replacement) {
+<span class="nc" id="L215">        medicalIdentifiers.clear();</span>
+<span class="nc" id="L216">        replacement.forEach(this::addMedicalIdentifier);</span>
+<span class="nc" id="L217">    }</span>
+
+    private void addContact(PatientContact contact) {
+<span class="nc" id="L220">        contact.assignPatient(this);</span>
+<span class="nc" id="L221">        contacts.add(contact);</span>
+<span class="nc" id="L222">    }</span>
+
+    private void addEmergencyContact(PatientEmergencyContact emergencyContact) {
+<span class="nc" id="L225">        emergencyContact.assignPatient(this);</span>
+<span class="nc" id="L226">        emergencyContacts.add(emergencyContact);</span>
+<span class="nc" id="L227">    }</span>
+
+    private void addInsurance(PatientInsurance insurance) {
+<span class="nc" id="L230">        insurance.assignPatient(this);</span>
+<span class="nc" id="L231">        insurances.add(insurance);</span>
+<span class="nc" id="L232">    }</span>
+
+    private void addDocument(PatientDocument document) {
+<span class="nc" id="L235">        document.assignPatient(this);</span>
+<span class="nc" id="L236">        documents.add(document);</span>
+<span class="nc" id="L237">    }</span>
+
+    private void addMedicalIdentifier(PatientMedicalIdentifier medicalIdentifier) {
+<span class="nc" id="L240">        medicalIdentifier.assignPatient(this);</span>
+<span class="nc" id="L241">        medicalIdentifiers.add(medicalIdentifier);</span>
+<span class="nc" id="L242">    }</span>
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

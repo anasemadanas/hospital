@@ -1,0 +1,3 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+class TokenPair { const TokenPair({required this.accessToken,required this.refreshToken}); final String accessToken; final String refreshToken; }
+class TokenStorage { TokenStorage(this._storage); final FlutterSecureStorage _storage; static const _access='access_token',_refresh='refresh_token'; Future<TokenPair?> read() async {final a=await _storage.read(key:_access),r=await _storage.read(key:_refresh);return a==null||r==null?null:TokenPair(accessToken:a,refreshToken:r);} Future<void> save(TokenPair t)=>Future.wait([_storage.write(key:_access,value:t.accessToken),_storage.write(key:_refresh,value:t.refreshToken)]); Future<void> clear()=>_storage.deleteAll(); }

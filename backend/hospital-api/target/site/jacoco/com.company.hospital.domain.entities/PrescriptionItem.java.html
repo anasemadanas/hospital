@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PrescriptionItem.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hospital-api</a> &gt; <a href="index.source.html" class="el_package">com.company.hospital.domain.entities</a> &gt; <span class="el_source">PrescriptionItem.java</span></div><h1>PrescriptionItem.java</h1><pre class="source lang-java linenums">package com.company.hospital.domain.entities;
+
+import jakarta.persistence.*;
+
+@Entity @Table(name=&quot;PRESCRIPTION_ITEM&quot;)
+public class PrescriptionItem extends AuditableEntity {
+    @Id @GeneratedValue(strategy=GenerationType.SEQUENCE,generator=&quot;prescription_item_seq&quot;) @SequenceGenerator(name=&quot;prescription_item_seq&quot;, sequenceName=&quot;PRESCRIPTION_ITEM_SEQ&quot;, allocationSize=50) @Column(name=&quot;PRESCRIPTION_ITEM_ID&quot;) private Long id;
+    @ManyToOne(fetch=FetchType.LAZY, optional=false) @JoinColumn(name=&quot;PRESCRIPTION_ID&quot;, nullable=false) private Prescription prescription;
+    @Column(name=&quot;MEDICATION_NAME&quot;, nullable=false, length=220) private String medicationName;
+    @Column(name=&quot;DOSAGE&quot;, nullable=false, length=120) private String dosage;
+    @Column(name=&quot;FREQUENCY&quot;, nullable=false, length=120) private String frequency;
+    @Column(name=&quot;DURATION&quot;, length=120) private String duration;
+    @Column(name=&quot;INSTRUCTIONS&quot;, length=1000) private String instructions;
+<span class="nc" id="L14">    protected PrescriptionItem(){} public PrescriptionItem(String medicationName, String dosage, String frequency, String duration, String instructions){this.medicationName=medicationName;this.dosage=dosage;this.frequency=frequency;this.duration=duration;this.instructions=instructions;}</span>
+<span class="nc" id="L15">    void assignPrescription(Prescription prescription){this.prescription=prescription;}</span>
+<span class="nc" id="L16">    public Long getId(){return id;} public String getMedicationName(){return medicationName;} public String getDosage(){return dosage;} public String getFrequency(){return frequency;} public String getDuration(){return duration;} public String getInstructions(){return instructions;}</span>
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

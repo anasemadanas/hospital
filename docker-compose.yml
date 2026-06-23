@@ -1,0 +1,36 @@
+services:
+  oracle:
+    image: gvenzl/oracle-free:23-slim
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:?set in .env}
+      APP_USER: ${DB_USERNAME:-hospital}
+      APP_USER_PASSWORD: ${DB_PASSWORD:?set in .env}
+    ports: ["${ORACLE_PORT:-1521}:1521"]
+    volumes: [oracle-data:/opt/oracle/oradata]
+    healthcheck:
+      test: ["CMD-SHELL", "healthcheck.sh"]
+      interval: 20s
+      timeout: 10s
+      retries: 15
+  api:
+    build: ./backend/hospital-api
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:oracle:thin:@//oracle:1521/FREEPDB1
+      DB_USERNAME: ${DB_USERNAME:-hospital}
+      DB_PASSWORD: ${DB_PASSWORD:?set in .env}
+      JWT_SECRET: ${JWT_SECRET:?set in .env}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000}
+      HOSPITAL_SMS_PROVIDER: ${HOSPITAL_SMS_PROVIDER:-local}
+    depends_on: {oracle: {condition: service_healthy}}
+    ports: ["${API_PORT:-8080}:8080"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080/actuator/health/readiness"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  web:
+    build: ./frontend/hospital-web
+    depends_on: {api: {condition: service_healthy}}
+    ports: ["${WEB_PORT:-3000}:80"]
+volumes: {oracle-data: {}}

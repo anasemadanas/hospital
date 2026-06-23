@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ClinicRoom.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hospital-api</a> &gt; <a href="index.source.html" class="el_package">com.company.hospital.domain.entities</a> &gt; <span class="el_source">ClinicRoom.java</span></div><h1>ClinicRoom.java</h1><pre class="source lang-java linenums">package com.company.hospital.domain.entities;
+
+import com.company.hospital.domain.enums.ClinicRoomStatus;
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = &quot;CLINIC_ROOM&quot;)
+public class ClinicRoom extends AuditableEntity {
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = &quot;clinic_room_seq&quot;)
+    @SequenceGenerator(name = &quot;clinic_room_seq&quot;, sequenceName = &quot;CLINIC_ROOM_SEQ&quot;, allocationSize = 50)
+    @Column(name = &quot;CLINIC_ROOM_ID&quot;)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = &quot;CLINIC_ID&quot;, nullable = false)
+    private Clinic clinic;
+
+    @Column(name = &quot;ROOM_CODE&quot;, nullable = false, length = 50)
+    private String roomCode;
+
+    @Column(name = &quot;ROOM_NAME&quot;, nullable = false, length = 120)
+    private String roomName;
+
+    @Column(name = &quot;LOCATION&quot;, length = 200)
+    private String location;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = &quot;STATUS&quot;, nullable = false, length = 30)
+    private ClinicRoomStatus status;
+
+<span class="nc" id="L32">    protected ClinicRoom() {}</span>
+
+<span class="nc" id="L34">    public ClinicRoom(Clinic clinic, String roomCode, String roomName, String location, ClinicRoomStatus status) {</span>
+<span class="nc" id="L35">        this.clinic = clinic;</span>
+<span class="nc" id="L36">        this.roomCode = roomCode;</span>
+<span class="nc" id="L37">        this.roomName = roomName;</span>
+<span class="nc" id="L38">        this.location = location;</span>
+<span class="nc" id="L39">        this.status = status;</span>
+<span class="nc" id="L40">    }</span>
+
+    public void update(Clinic clinic, String roomCode, String roomName, String location, ClinicRoomStatus status) {
+<span class="nc" id="L43">        this.clinic = clinic;</span>
+<span class="nc" id="L44">        this.roomCode = roomCode;</span>
+<span class="nc" id="L45">        this.roomName = roomName;</span>
+<span class="nc" id="L46">        this.location = location;</span>
+<span class="nc" id="L47">        this.status = status;</span>
+<span class="nc" id="L48">    }</span>
+
+<span class="nc" id="L50">    public Long getId() { return id; }</span>
+<span class="nc" id="L51">    public Clinic getClinic() { return clinic; }</span>
+<span class="nc" id="L52">    public String getRoomCode() { return roomCode; }</span>
+<span class="nc" id="L53">    public String getRoomName() { return roomName; }</span>
+<span class="nc" id="L54">    public String getLocation() { return location; }</span>
+<span class="nc" id="L55">    public ClinicRoomStatus getStatus() { return status; }</span>
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

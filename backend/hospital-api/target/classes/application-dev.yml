@@ -1,0 +1,25 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:oracle:thin:@localhost:1521/FREEPDB1}
+    username: ${DB_USERNAME:HOSPITAL_DEV}
+    password: ${DB_PASSWORD:HOSPITAL_DEV_PASSWORD}
+    driver-class-name: oracle.jdbc.OracleDriver
+  jpa:
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.OracleDialect
+  flyway:
+    user: ${DB_USERNAME:HOSPITAL_DEV}
+    password: ${DB_PASSWORD:HOSPITAL_DEV_PASSWORD}
+
+hospital:
+  allowed-origins:
+    - http://localhost:3000
+    - http://localhost:5173
+
+logging:
+  level:
+    com.company.hospital: DEBUG
+    org.springframework.security: INFO
+

@@ -1,0 +1,4 @@
+import 'package:flutter/material.dart';
+class LoadingState extends StatelessWidget { const LoadingState({super.key}); @override Widget build(BuildContext c)=>const Center(child:CircularProgressIndicator()); }
+class ErrorState extends StatelessWidget { const ErrorState(this.message,{super.key}); final String message; @override Widget build(BuildContext c)=>Center(child:Padding(padding:const EdgeInsets.all(24),child:Text(message,textAlign:TextAlign.center))); }
+class EmptyState extends StatelessWidget { const EmptyState({required this.title,super.key}); final String title; @override Widget build(BuildContext c)=>Center(child:Column(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.inbox_outlined,size:48),const SizedBox(height:12),Text(title,style:Theme.of(c).textTheme.titleLarge),const SizedBox(height:6),const Text('This workflow is ready for implementation.')])); }

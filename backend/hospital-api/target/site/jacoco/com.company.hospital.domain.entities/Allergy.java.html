@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Allergy.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hospital-api</a> &gt; <a href="index.source.html" class="el_package">com.company.hospital.domain.entities</a> &gt; <span class="el_source">Allergy.java</span></div><h1>Allergy.java</h1><pre class="source lang-java linenums">package com.company.hospital.domain.entities;
+
+import com.company.hospital.domain.enums.AllergySeverity;
+import jakarta.persistence.*;
+
+@Entity @Table(name=&quot;ALLERGY&quot;)
+public class Allergy extends AuditableEntity {
+    @Id @GeneratedValue(strategy=GenerationType.SEQUENCE,generator=&quot;allergy_seq&quot;) @SequenceGenerator(name=&quot;allergy_seq&quot;, sequenceName=&quot;ALLERGY_SEQ&quot;, allocationSize=50) @Column(name=&quot;ALLERGY_ID&quot;) private Long id;
+    @ManyToOne(fetch=FetchType.LAZY, optional=false) @JoinColumn(name=&quot;PATIENT_ID&quot;, nullable=false) private Patient patient;
+    @Column(name=&quot;ALLERGEN&quot;, nullable=false, length=200) private String allergen;
+    @Enumerated(EnumType.STRING) @Column(name=&quot;SEVERITY&quot;, nullable=false, length=30) private AllergySeverity severity;
+    @Column(name=&quot;REACTION&quot;, length=500) private String reaction;
+    @Column(name=&quot;NOTES&quot;, length=1000) private String notes;
+<span class="nc" id="L14">    protected Allergy(){} public Allergy(Patient patient, String allergen, AllergySeverity severity, String reaction, String notes){this.patient=patient;this.allergen=allergen;this.severity=severity;this.reaction=reaction;this.notes=notes;}</span>
+<span class="nc" id="L15">    public Long getId(){return id;} public Patient getPatient(){return patient;} public String getAllergen(){return allergen;} public AllergySeverity getSeverity(){return severity;} public String getReaction(){return reaction;} public String getNotes(){return notes;}</span>
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

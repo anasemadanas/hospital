@@ -1,0 +1,3 @@
+package com.company.hospital.infrastructure.integrations.pacs;
+import com.company.hospital.domain.exceptions.BusinessException;import org.springframework.stereotype.Component;import java.util.*;
+@Component public class PacsConnectorFactory {private final Map<String,PacsConnector> connectors;public PacsConnectorFactory(List<PacsConnector> c){connectors=c.stream().collect(java.util.stream.Collectors.toMap(x->x.name().toLowerCase(),x->x));}public PacsConnector get(String name){var c=connectors.get(name.toLowerCase());if(c==null)throw new BusinessException("PACS_CONNECTOR_UNAVAILABLE","Configured PACS connector is unavailable.");return c;}}

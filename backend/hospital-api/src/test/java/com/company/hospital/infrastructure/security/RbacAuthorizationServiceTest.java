@@ -1,0 +1,3 @@
+package com.company.hospital.infrastructure.security;
+import org.junit.jupiter.api.Test; import org.springframework.security.authentication.UsernamePasswordAuthenticationToken; import org.springframework.security.core.authority.SimpleGrantedAuthority; import java.util.List; import static org.assertj.core.api.Assertions.assertThat;
+class RbacAuthorizationServiceTest { @Test void checksGrantedPermission(){var a=new UsernamePasswordAuthenticationToken("user","x",List.of(new SimpleGrantedAuthority("PATIENT_VIEW")));assertThat(new RbacAuthorizationService().hasPermission(a,"PATIENT_VIEW")).isTrue();assertThat(new RbacAuthorizationService().hasPermission(a,"PATIENT_DELETE")).isFalse();} }

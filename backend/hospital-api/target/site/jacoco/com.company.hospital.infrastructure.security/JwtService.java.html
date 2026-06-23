@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>JwtService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hospital-api</a> &gt; <a href="index.source.html" class="el_package">com.company.hospital.infrastructure.security</a> &gt; <span class="el_source">JwtService.java</span></div><h1>JwtService.java</h1><pre class="source lang-java linenums">package com.company.hospital.infrastructure.security;
+
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.io.Decoders;
+import io.jsonwebtoken.security.Keys;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.stereotype.Service;
+
+import javax.crypto.SecretKey;
+import java.time.Instant;
+import java.util.Date;
+import java.util.List;
+
+@Service
+public class JwtService {
+
+    private final JwtProperties properties;
+    private final SecretKey signingKey;
+
+<span class="nc" id="L21">    public JwtService(JwtProperties properties) {</span>
+<span class="nc" id="L22">        this.properties = properties;</span>
+<span class="nc" id="L23">        this.signingKey = resolveSigningKey(properties.getSecret());</span>
+<span class="nc" id="L24">    }</span>
+
+    public String generateAccessToken(UserPrincipal principal) {
+<span class="nc" id="L27">        Instant now = Instant.now();</span>
+<span class="nc" id="L28">        Instant expiresAt = now.plus(properties.getAccessTokenTtl());</span>
+<span class="nc" id="L29">        List&lt;String&gt; authorities = principal.getAuthorities()</span>
+<span class="nc" id="L30">                .stream()</span>
+<span class="nc" id="L31">                .map(GrantedAuthority::getAuthority)</span>
+<span class="nc" id="L32">                .toList();</span>
+
+<span class="nc" id="L34">        return Jwts.builder()</span>
+<span class="nc" id="L35">                .issuer(properties.getIssuer())</span>
+<span class="nc" id="L36">                .subject(principal.getUsername())</span>
+<span class="nc" id="L37">                .issuedAt(Date.from(now))</span>
+<span class="nc" id="L38">                .expiration(Date.from(expiresAt))</span>
+<span class="nc" id="L39">                .claim(&quot;userId&quot;, principal.getUserId())</span>
+<span class="nc" id="L40">                .claim(&quot;displayName&quot;, principal.getDisplayName())</span>
+<span class="nc" id="L41">                .claim(&quot;authorities&quot;, authorities)</span>
+<span class="nc" id="L42">                .signWith(signingKey)</span>
+<span class="nc" id="L43">                .compact();</span>
+    }
+
+    public Claims parseClaims(String token) {
+<span class="nc" id="L47">        return Jwts.parser()</span>
+<span class="nc" id="L48">                .verifyWith(signingKey)</span>
+<span class="nc" id="L49">                .requireIssuer(properties.getIssuer())</span>
+<span class="nc" id="L50">                .build()</span>
+<span class="nc" id="L51">                .parseSignedClaims(token)</span>
+<span class="nc" id="L52">                .getPayload();</span>
+    }
+
+    public Instant getAccessTokenExpiry() {
+<span class="nc" id="L56">        return Instant.now().plus(properties.getAccessTokenTtl());</span>
+    }
+
+    private SecretKey resolveSigningKey(String secret) {
+<span class="nc bnc" id="L60" title="All 2 branches missed.">        if (secret.startsWith(&quot;base64:&quot;)) {</span>
+<span class="nc" id="L61">            return Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret.substring(&quot;base64:&quot;.length())));</span>
+        }
+<span class="nc" id="L63">        return Keys.hmacShaKeyFor(secret.getBytes());</span>
+    }
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AppointmentStatusHistory.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hospital-api</a> &gt; <a href="index.source.html" class="el_package">com.company.hospital.domain.entities</a> &gt; <span class="el_source">AppointmentStatusHistory.java</span></div><h1>AppointmentStatusHistory.java</h1><pre class="source lang-java linenums">package com.company.hospital.domain.entities;
+
+import com.company.hospital.domain.enums.AppointmentStatus;
+import jakarta.persistence.*;
+import java.time.Instant;
+
+@Entity
+@Table(name = &quot;APPOINTMENT_STATUS_HISTORY&quot;)
+public class AppointmentStatusHistory extends AuditableEntity {
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = &quot;appointment_status_history_seq&quot;)
+    @SequenceGenerator(name = &quot;appointment_status_history_seq&quot;, sequenceName = &quot;APPOINTMENT_STATUS_HISTORY_SEQ&quot;, allocationSize = 50)
+    @Column(name = &quot;STATUS_HISTORY_ID&quot;)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = &quot;APPOINTMENT_ID&quot;, nullable = false)
+    private Appointment appointment;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = &quot;FROM_STATUS&quot;, length = 30)
+    private AppointmentStatus fromStatus;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = &quot;TO_STATUS&quot;, nullable = false, length = 30)
+    private AppointmentStatus toStatus;
+
+    @Column(name = &quot;CHANGE_REASON&quot;, length = 500)
+    private String changeReason;
+
+    @Column(name = &quot;CHANGED_AT&quot;, nullable = false)
+    private Instant changedAt;
+
+<span class="nc" id="L34">    protected AppointmentStatusHistory() {}</span>
+
+<span class="nc" id="L36">    public AppointmentStatusHistory(Appointment appointment, AppointmentStatus fromStatus, AppointmentStatus toStatus, String changeReason) {</span>
+<span class="nc" id="L37">        this.appointment = appointment; this.fromStatus = fromStatus; this.toStatus = toStatus; this.changeReason = changeReason; this.changedAt = Instant.now();</span>
+<span class="nc" id="L38">    }</span>
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

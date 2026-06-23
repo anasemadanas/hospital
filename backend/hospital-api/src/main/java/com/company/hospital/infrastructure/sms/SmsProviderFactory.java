@@ -1,0 +1,3 @@
+package com.company.hospital.infrastructure.sms;
+import org.springframework.beans.factory.annotation.Value; import org.springframework.stereotype.Component; import java.util.*;
+@Component public class SmsProviderFactory {private final Map<String,SmsProvider> providers;private final String configured;public SmsProviderFactory(List<SmsProvider> p,@Value("${hospital.sms.provider:local}")String provider){providers=new HashMap<>();p.forEach(x->providers.put(x.name().toLowerCase(),x));configured=provider.toLowerCase();}public SmsProvider current(){SmsProvider p=providers.get(configured);if(p==null)throw new IllegalStateException("No SMS provider registered for '"+configured+"'.");return p;}}

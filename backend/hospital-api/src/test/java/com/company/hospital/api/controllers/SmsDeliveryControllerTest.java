@@ -1,0 +1,3 @@
+package com.company.hospital.api.controllers;
+import com.company.hospital.application.dto.SmsDtos.*; import com.company.hospital.application.services.SmsDeliveryService; import org.junit.jupiter.api.Test; import static org.assertj.core.api.Assertions.assertThat; import static org.mockito.Mockito.*;
+class SmsDeliveryControllerTest { @Test void queuesSmsThroughService(){SmsDeliveryService service=mock(SmsDeliveryService.class);when(service.enqueue(any())).thenReturn(new Response(1L,"+962700000000","PENDING",0,null));var response=new SmsDeliveryController(service).message(new MessageRequest(null,"+962700000000","hello",null));assertThat(response.getBody().success()).isTrue();verify(service).enqueue(any());} }

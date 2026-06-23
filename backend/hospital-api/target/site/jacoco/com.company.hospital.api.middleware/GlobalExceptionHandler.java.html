@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GlobalExceptionHandler.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hospital-api</a> &gt; <a href="index.source.html" class="el_package">com.company.hospital.api.middleware</a> &gt; <span class="el_source">GlobalExceptionHandler.java</span></div><h1>GlobalExceptionHandler.java</h1><pre class="source lang-java linenums">package com.company.hospital.api.middleware;
+
+import com.company.hospital.api.responses.ApiResponse;
+import com.company.hospital.api.responses.ErrorDetail;
+import com.company.hospital.domain.exceptions.BusinessException;
+import com.company.hospital.domain.exceptions.ResourceNotFoundException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolationException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.util.List;
+
+@RestControllerAdvice
+<span class="nc" id="L22">public class GlobalExceptionHandler {</span>
+
+<span class="nc" id="L24">    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);</span>
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity&lt;ApiResponse&lt;Void&gt;&gt; handleValidation(MethodArgumentNotValidException ex, HttpServletRequest request) {
+<span class="nc" id="L28">        List&lt;ErrorDetail&gt; errors = ex.getBindingResult()</span>
+<span class="nc" id="L29">                .getFieldErrors()</span>
+<span class="nc" id="L30">                .stream()</span>
+<span class="nc" id="L31">                .map(error -&gt; new ErrorDetail(error.getField(), error.getDefaultMessage()))</span>
+<span class="nc" id="L32">                .toList();</span>
+<span class="nc" id="L33">        return build(HttpStatus.BAD_REQUEST, &quot;VALIDATION_ERROR&quot;, &quot;Request validation failed.&quot;, request, errors);</span>
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity&lt;ApiResponse&lt;Void&gt;&gt; handleConstraintViolation(ConstraintViolationException ex, HttpServletRequest request) {
+<span class="nc" id="L38">        List&lt;ErrorDetail&gt; errors = ex.getConstraintViolations()</span>
+<span class="nc" id="L39">                .stream()</span>
+<span class="nc" id="L40">                .map(error -&gt; new ErrorDetail(error.getPropertyPath().toString(), error.getMessage()))</span>
+<span class="nc" id="L41">                .toList();</span>
+<span class="nc" id="L42">        return build(HttpStatus.BAD_REQUEST, &quot;VALIDATION_ERROR&quot;, &quot;Request validation failed.&quot;, request, errors);</span>
+    }
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity&lt;ApiResponse&lt;Void&gt;&gt; handleNotFound(ResourceNotFoundException ex, HttpServletRequest request) {
+<span class="nc" id="L47">        return build(HttpStatus.NOT_FOUND, ex.getCode(), ex.getMessage(), request, List.of());</span>
+    }
+
+    @ExceptionHandler(BusinessException.class)
+    public ResponseEntity&lt;ApiResponse&lt;Void&gt;&gt; handleBusiness(BusinessException ex, HttpServletRequest request) {
+<span class="nc" id="L52">        return build(HttpStatus.UNPROCESSABLE_ENTITY, ex.getCode(), ex.getMessage(), request, List.of());</span>
+    }
+
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity&lt;ApiResponse&lt;Void&gt;&gt; handleBadCredentials(BadCredentialsException ex, HttpServletRequest request) {
+<span class="nc" id="L57">        return build(HttpStatus.UNAUTHORIZED, &quot;AUTHENTICATION_FAILED&quot;, &quot;Invalid credentials.&quot;, request, List.of());</span>
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity&lt;ApiResponse&lt;Void&gt;&gt; handleAccessDenied(AccessDeniedException ex, HttpServletRequest request) {
+<span class="nc" id="L62">        return build(HttpStatus.FORBIDDEN, &quot;ACCESS_DENIED&quot;, &quot;Access denied.&quot;, request, List.of());</span>
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity&lt;ApiResponse&lt;Void&gt;&gt; handleUnexpected(Exception ex, HttpServletRequest request) {
+<span class="nc" id="L67">        log.error(&quot;Unhandled exception for {} {}&quot;, request.getMethod(), request.getRequestURI(), ex);</span>
+<span class="nc" id="L68">        return build(HttpStatus.INTERNAL_SERVER_ERROR, &quot;INTERNAL_ERROR&quot;, &quot;Unexpected server error.&quot;, request, List.of());</span>
+    }
+
+    private ResponseEntity&lt;ApiResponse&lt;Void&gt;&gt; build(
+            HttpStatus status,
+            String code,
+            String message,
+            HttpServletRequest request,
+            List&lt;ErrorDetail&gt; details
+    ) {
+<span class="nc" id="L78">        return ResponseEntity</span>
+<span class="nc" id="L79">                .status(status)</span>
+<span class="nc" id="L80">                .body(ApiResponse.failure(code, message, request.getRequestURI(), details));</span>
+    }
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

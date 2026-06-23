@@ -1,0 +1,1 @@
+class AppConfig { static const apiBaseUrl = String.fromEnvironment('API_BASE_URL'); static void validate() { if (apiBaseUrl.isEmpty) throw StateError('API_BASE_URL must be set with --dart-define.'); } }

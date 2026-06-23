@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EmrControllers.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hospital-api</a> &gt; <a href="index.source.html" class="el_package">com.company.hospital.api.controllers</a> &gt; <span class="el_source">EmrControllers.java</span></div><h1>EmrControllers.java</h1><pre class="source lang-java linenums">package com.company.hospital.api.controllers;
+
+import com.company.hospital.api.responses.*;
+import com.company.hospital.application.dto.EmrDtos.*;
+import com.company.hospital.application.services.EmrService;
+import jakarta.validation.Valid;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+import java.time.LocalDate;
+
+public final class EmrControllers { private EmrControllers() {}
+    @RestController @RequestMapping(&quot;/api/medical-records&quot;)
+    public static class MedicalRecordController {
+<span class="nc" id="L18">        private final EmrService service; public MedicalRecordController(EmrService service){this.service=service;}</span>
+        @GetMapping(&quot;/{patientId}&quot;) @PreAuthorize(&quot;@rbac.hasPermission(authentication,'EMR_VIEW')&quot;)
+<span class="nc" id="L20">        public ResponseEntity&lt;ApiResponse&lt;MedicalRecordResponse&gt;&gt; get(@PathVariable Long patientId){return ResponseEntity.ok(ApiResponse.success(service.getPatientRecord(patientId)));}</span>
+        @PostMapping(&quot;/history&quot;) @PreAuthorize(&quot;@rbac.hasPermission(authentication,'MEDICAL_HISTORY_CREATE')&quot;)
+<span class="nc" id="L22">        public ResponseEntity&lt;ApiResponse&lt;MedicalHistoryResponse&gt;&gt; addHistory(@Valid @RequestBody MedicalHistoryRequest r){return ResponseEntity.ok(ApiResponse.success(service.addMedicalHistory(r)));}</span>
+    }
+    @RestController @RequestMapping(&quot;/api/visits&quot;)
+    public static class VisitController {
+<span class="nc" id="L26">        private final EmrService service; public VisitController(EmrService service){this.service=service;}</span>
+<span class="nc" id="L27">        @PostMapping @PreAuthorize(&quot;@rbac.hasPermission(authentication,'VISIT_CREATE')&quot;) public ResponseEntity&lt;ApiResponse&lt;VisitResponse&gt;&gt; create(@Valid @RequestBody VisitRequest r){return ResponseEntity.ok(ApiResponse.success(service.createVisit(r)));}</span>
+<span class="nc" id="L28">        @GetMapping(&quot;/{id}&quot;) @PreAuthorize(&quot;@rbac.hasPermission(authentication,'VISIT_VIEW')&quot;) public ResponseEntity&lt;ApiResponse&lt;VisitResponse&gt;&gt; get(@PathVariable Long id){return ResponseEntity.ok(ApiResponse.success(service.getVisit(id)));}</span>
+<span class="nc" id="L29">        @GetMapping @PreAuthorize(&quot;@rbac.hasPermission(authentication,'VISIT_SEARCH')&quot;) public ResponseEntity&lt;ApiResponse&lt;PageResponse&lt;VisitResponse&gt;&gt;&gt; search(@RequestParam(required=false) Long patientId,@RequestParam(required=false) Long doctorId,@RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate date,@RequestParam(required=false) Long departmentId,@PageableDefault(size=20,sort=&quot;visitDate&quot;) Pageable p){return ResponseEntity.ok(ApiResponse.success(service.searchVisits(patientId,doctorId,date,departmentId,p)));}</span>
+    }
+    @RestController @RequestMapping(&quot;/api/diagnoses&quot;)
+    public static class DiagnosisController {
+<span class="nc" id="L33">        private final EmrService service; public DiagnosisController(EmrService service){this.service=service;}</span>
+<span class="nc" id="L34">        @PostMapping @PreAuthorize(&quot;@rbac.hasPermission(authentication,'DIAGNOSIS_CREATE')&quot;) public ResponseEntity&lt;ApiResponse&lt;DiagnosisResponse&gt;&gt; add(@Valid @RequestBody DiagnosisRequest r){return ResponseEntity.ok(ApiResponse.success(service.addDiagnosis(r)));}</span>
+    }
+    @RestController @RequestMapping(&quot;/api/doctor-notes&quot;)
+    public static class DoctorNoteController {
+<span class="nc" id="L38">        private final EmrService service; public DoctorNoteController(EmrService service){this.service=service;}</span>
+<span class="nc" id="L39">        @PostMapping @PreAuthorize(&quot;@rbac.hasPermission(authentication,'DOCTOR_NOTE_CREATE')&quot;) public ResponseEntity&lt;ApiResponse&lt;DoctorNoteResponse&gt;&gt; add(@Valid @RequestBody DoctorNoteRequest r){return ResponseEntity.ok(ApiResponse.success(service.addDoctorNote(r)));}</span>
+    }
+    @RestController @RequestMapping(&quot;/api/vital-signs&quot;)
+    public static class VitalSignsController {
+<span class="nc" id="L43">        private final EmrService service; public VitalSignsController(EmrService service){this.service=service;}</span>
+<span class="nc" id="L44">        @PostMapping @PreAuthorize(&quot;@rbac.hasPermission(authentication,'VITAL_SIGNS_RECORD')&quot;) public ResponseEntity&lt;ApiResponse&lt;VitalSignsResponse&gt;&gt; add(@Valid @RequestBody VitalSignsRequest r){return ResponseEntity.ok(ApiResponse.success(service.recordVitalSigns(r)));}</span>
+    }
+    @RestController @RequestMapping(&quot;/api/allergies&quot;)
+    public static class AllergyController {
+<span class="nc" id="L48">        private final EmrService service; public AllergyController(EmrService service){this.service=service;}</span>
+<span class="nc" id="L49">        @PostMapping @PreAuthorize(&quot;@rbac.hasPermission(authentication,'ALLERGY_CREATE')&quot;) public ResponseEntity&lt;ApiResponse&lt;AllergyResponse&gt;&gt; add(@Valid @RequestBody AllergyRequest r){return ResponseEntity.ok(ApiResponse.success(service.addAllergy(r)));}</span>
+    }
+    @RestController @RequestMapping(&quot;/api/prescriptions&quot;)
+    public static class PrescriptionController {
+<span class="nc" id="L53">        private final EmrService service; public PrescriptionController(EmrService service){this.service=service;}</span>
+<span class="nc" id="L54">        @PostMapping @PreAuthorize(&quot;@rbac.hasPermission(authentication,'PRESCRIPTION_CREATE')&quot;) public ResponseEntity&lt;ApiResponse&lt;PrescriptionResponse&gt;&gt; create(@Valid @RequestBody PrescriptionRequest r){return ResponseEntity.ok(ApiResponse.success(service.createPrescription(r)));}</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

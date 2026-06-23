@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RevenueCycleService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hospital-api</a> &gt; <a href="index.source.html" class="el_package">com.company.hospital.application.services</a> &gt; <span class="el_source">RevenueCycleService.java</span></div><h1>RevenueCycleService.java</h1><pre class="source lang-java linenums">package com.company.hospital.application.services;
+
+import com.company.hospital.api.responses.PageResponse;
+import com.company.hospital.application.dto.RevenueCycleDtos.*;
+import com.company.hospital.domain.entities.Patient;
+import com.company.hospital.domain.entities.ClinicalSupportEntities.*;
+import com.company.hospital.domain.exceptions.BusinessException;
+import com.company.hospital.domain.exceptions.ResourceNotFoundException;
+import com.company.hospital.infrastructure.audit.AuditEventPublisher;
+import com.company.hospital.infrastructure.repositories.JpaClinicalSupportRepositories.*;
+import com.company.hospital.infrastructure.repositories.JpaPatientRepository;
+import org.springframework.data.domain.*;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.math.BigDecimal;
+import java.util.function.Function;
+
+@Service
+public class RevenueCycleService {
+    private final Claims claims; private final Revenues revenues; private final JpaPatientRepository patients; private final AuditEventPublisher audit;
+<span class="nc" id="L21">    public RevenueCycleService(Claims claims, Revenues revenues, JpaPatientRepository patients, AuditEventPublisher audit) { this.claims=claims; this.revenues=revenues; this.patients=patients; this.audit=audit; }</span>
+
+    @Transactional
+    public ClaimResponse create(ClaimRequest request) {
+<span class="nc bnc" id="L25" title="All 2 branches missed.">        if (claims.existsByClaimNumberIgnoreCase(request.claimNumber()))</span>
+<span class="nc" id="L26">            throw new BusinessException(&quot;DUPLICATE_CLAIM_NUMBER&quot;, &quot;Claim number already exists.&quot;);</span>
+<span class="nc" id="L27">        Patient patient = patient(request.patientId());</span>
+<span class="nc" id="L28">        InsuranceClaim claim = claims.save(new InsuranceClaim(patient, request.claimNumber(), request.amount()));</span>
+<span class="nc" id="L29">        revenues.save(new RevenueTransaction(patient, claim, &quot;CHARGE&quot;, request.amount(), request.claimNumber(), &quot;Insurance claim created&quot;));</span>
+<span class="nc" id="L30">        audit.publish(&quot;REVENUE_CYCLE&quot;, &quot;CLAIM_CREATED&quot;, &quot;InsuranceClaim&quot;, String.valueOf(claim.getId()));</span>
+<span class="nc" id="L31">        return response(claim);</span>
+    }
+<span class="nc" id="L33">    @Transactional public ClaimResponse submit(Long id) { InsuranceClaim c=claim(id); c.submit(); audit.publish(&quot;REVENUE_CYCLE&quot;,&quot;CLAIM_SUBMITTED&quot;,&quot;InsuranceClaim&quot;,String.valueOf(id)); return response(c); }</span>
+<span class="nc" id="L34">    @Transactional public ClaimResponse review(Long id) { InsuranceClaim c=claim(id); c.review(); audit.publish(&quot;REVENUE_CYCLE&quot;,&quot;CLAIM_REVIEWED&quot;,&quot;InsuranceClaim&quot;,String.valueOf(id)); return response(c); }</span>
+<span class="nc" id="L35">    @Transactional public ClaimResponse approve(Long id, DecisionRequest request) { InsuranceClaim c=claim(id); c.approve(request.approvedAmount(),request.responseReference()); revenues.save(new RevenueTransaction(c.getPatient(),c,&quot;INSURANCE_APPROVED&quot;,request.approvedAmount(),request.responseReference(),&quot;Claim approved&quot;)); audit.publish(&quot;REVENUE_CYCLE&quot;,&quot;CLAIM_APPROVED&quot;,&quot;InsuranceClaim&quot;,String.valueOf(id)); return response(c); }</span>
+<span class="nc" id="L36">    @Transactional public ClaimResponse reject(Long id, RejectionRequest request) { InsuranceClaim c=claim(id); c.reject(request.reason(),request.responseReference()); audit.publish(&quot;REVENUE_CYCLE&quot;,&quot;CLAIM_REJECTED&quot;,&quot;InsuranceClaim&quot;,String.valueOf(id)); return response(c); }</span>
+<span class="nc" id="L37">    @Transactional public ClaimResponse resubmit(Long id) { InsuranceClaim c=claim(id); c.resubmit(); audit.publish(&quot;REVENUE_CYCLE&quot;,&quot;CLAIM_RESUBMITTED&quot;,&quot;InsuranceClaim&quot;,String.valueOf(id)); return response(c); }</span>
+<span class="nc" id="L38">    @Transactional public RevenueResponse payment(Long id, PaymentRequest request) { InsuranceClaim c=claim(id); c.recordPayment(request.amount()); RevenueTransaction x=revenues.save(new RevenueTransaction(c.getPatient(),c,request.type(),request.amount(),request.reference(),request.notes())); audit.publish(&quot;REVENUE_CYCLE&quot;,&quot;PAYMENT_RECORDED&quot;,&quot;RevenueTransaction&quot;,String.valueOf(x.getId())); return new RevenueResponse(x.getId(),x.getType(),x.getAmount()); }</span>
+<span class="nc" id="L39">    @Transactional(readOnly=true) public PageResponse&lt;ClaimResponse&gt; claims(String status, Long patientId, Pageable pageable) { return page(claims.search(status,patientId,pageable),this::response); }</span>
+<span class="nc" id="L40">    @Transactional(readOnly=true) public PageResponse&lt;RevenueResponse&gt; revenue(Long patientId, Pageable pageable) { return page(revenues.search(patientId,pageable),x-&gt;new RevenueResponse(x.getId(),x.getType(),x.getAmount())); }</span>
+    @Transactional(readOnly=true) public FinancialDashboard dashboard() {
+<span class="nc" id="L42">        BigDecimal billed = total(&quot;CHARGE&quot;), approved = total(&quot;INSURANCE_APPROVED&quot;), received = total(&quot;PATIENT_PAYMENT&quot;).add(total(&quot;INSURANCE_PAYMENT&quot;));</span>
+<span class="nc" id="L43">        BigDecimal outstanding = billed.subtract(received).max(BigDecimal.ZERO);</span>
+<span class="nc" id="L44">        return new FinancialDashboard(billed,approved,received,outstanding,count(&quot;DRAFT&quot;),count(&quot;SUBMITTED&quot;)+count(&quot;UNDER_REVIEW&quot;)+count(&quot;RESUBMITTED&quot;),count(&quot;REJECTED&quot;));</span>
+    }
+<span class="nc bnc" id="L46" title="All 2 branches missed.">    private BigDecimal total(String type) { BigDecimal x=revenues.totalForType(type); return x==null?BigDecimal.ZERO:x; }</span>
+<span class="nc" id="L47">    private long count(String status) { return claims.search(status,null,Pageable.unpaged()).getTotalElements(); }</span>
+<span class="nc" id="L48">    private InsuranceClaim claim(Long id) { return claims.findById(id).orElseThrow(()-&gt;new ResourceNotFoundException(&quot;Insurance claim was not found.&quot;)); }</span>
+<span class="nc" id="L49">    private Patient patient(Long id) { return patients.findById(id).orElseThrow(()-&gt;new ResourceNotFoundException(&quot;Patient was not found.&quot;)); }</span>
+<span class="nc" id="L50">    private ClaimResponse response(InsuranceClaim c) { return new ClaimResponse(c.getId(),c.getClaimNumber(),c.getPatient().getId(),c.getAmount(),c.getApprovedAmount(),c.getPaidAmount(),c.getPatientBalance(),c.getStatus(),c.getSubmissionCount(),c.getRejectionReason()); }</span>
+<span class="nc" id="L51">    private &lt;T,R&gt; PageResponse&lt;R&gt; page(Page&lt;T&gt; page, Function&lt;T,R&gt; map) { return new PageResponse&lt;&gt;(page.getContent().stream().map(map).toList(),page.getNumber(),page.getSize(),page.getTotalElements(),page.getTotalPages()); }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

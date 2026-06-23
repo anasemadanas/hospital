@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DefaultStaffService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hospital-api</a> &gt; <a href="index.source.html" class="el_package">com.company.hospital.application.services</a> &gt; <span class="el_source">DefaultStaffService.java</span></div><h1>DefaultStaffService.java</h1><pre class="source lang-java linenums">package com.company.hospital.application.services;
+
+import com.company.hospital.api.responses.PageResponse;
+import com.company.hospital.application.dto.StaffRequest;
+import com.company.hospital.application.dto.StaffResponse;
+import com.company.hospital.domain.entities.Department;
+import com.company.hospital.domain.entities.Staff;
+import com.company.hospital.domain.enums.EmploymentStatus;
+import com.company.hospital.domain.exceptions.BusinessException;
+import com.company.hospital.domain.exceptions.ResourceNotFoundException;
+import com.company.hospital.domain.repositories.DepartmentRepositoryPort;
+import com.company.hospital.domain.repositories.StaffRepositoryPort;
+import com.company.hospital.infrastructure.audit.AuditEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+
+@Service
+public class DefaultStaffService implements StaffService {
+
+    private final StaffRepositoryPort staffRepository;
+    private final DepartmentRepositoryPort departmentRepository;
+    private final StaffNumberGenerator staffNumberGenerator;
+    private final CurrentUserService currentUserService;
+    private final AuditEventPublisher auditEventPublisher;
+
+<span class="nc" id="L29">    public DefaultStaffService(StaffRepositoryPort staffRepository, DepartmentRepositoryPort departmentRepository, StaffNumberGenerator staffNumberGenerator, CurrentUserService currentUserService, AuditEventPublisher auditEventPublisher) {</span>
+<span class="nc" id="L30">        this.staffRepository = staffRepository;</span>
+<span class="nc" id="L31">        this.departmentRepository = departmentRepository;</span>
+<span class="nc" id="L32">        this.staffNumberGenerator = staffNumberGenerator;</span>
+<span class="nc" id="L33">        this.currentUserService = currentUserService;</span>
+<span class="nc" id="L34">        this.auditEventPublisher = auditEventPublisher;</span>
+<span class="nc" id="L35">    }</span>
+
+    @Override
+    @Transactional
+    public StaffResponse create(StaffRequest request) {
+<span class="nc" id="L40">        validateDuplicateIdentifier(request.nationalIdPassportNumber(), null);</span>
+<span class="nc" id="L41">        Department department = loadDepartment(request.departmentId());</span>
+<span class="nc" id="L42">        Staff staff = new Staff(</span>
+<span class="nc" id="L43">                staffNumberGenerator.nextStaffNumber(),</span>
+<span class="nc" id="L44">                request.fullName(),</span>
+<span class="nc" id="L45">                request.nationalIdPassportNumber(),</span>
+<span class="nc" id="L46">                request.gender(),</span>
+<span class="nc" id="L47">                request.dateOfBirth(),</span>
+<span class="nc" id="L48">                request.phoneNumber(),</span>
+<span class="nc" id="L49">                request.email(),</span>
+<span class="nc" id="L50">                request.address(),</span>
+<span class="nc" id="L51">                request.hireDate(),</span>
+<span class="nc bnc" id="L52" title="All 2 branches missed.">                request.employmentStatus() == null ? EmploymentStatus.ACTIVE : request.employmentStatus(),</span>
+                department,
+<span class="nc" id="L54">                request.jobTitle()</span>
+        );
+<span class="nc" id="L56">        Staff saved = staffRepository.save(staff);</span>
+<span class="nc" id="L57">        auditEventPublisher.publish(&quot;STAFF_MANAGEMENT&quot;, &quot;CREATE_STAFF&quot;, &quot;Staff&quot;, String.valueOf(saved.getId()));</span>
+<span class="nc" id="L58">        return toResponse(saved);</span>
+    }
+
+    @Override
+    @Transactional
+    public StaffResponse update(Long id, StaffRequest request) {
+<span class="nc" id="L64">        Staff staff = loadStaff(id);</span>
+<span class="nc" id="L65">        validateDuplicateIdentifier(request.nationalIdPassportNumber(), id);</span>
+<span class="nc" id="L66">        Department department = loadDepartment(request.departmentId());</span>
+<span class="nc bnc" id="L67" title="All 2 branches missed.">        staff.update(request.fullName(), request.nationalIdPassportNumber(), request.gender(), request.dateOfBirth(), request.phoneNumber(), request.email(), request.address(), request.hireDate(), request.employmentStatus() == null ? staff.getEmploymentStatus() : request.employmentStatus(), department, request.jobTitle());</span>
+<span class="nc" id="L68">        Staff saved = staffRepository.save(staff);</span>
+<span class="nc" id="L69">        auditEventPublisher.publish(&quot;STAFF_MANAGEMENT&quot;, &quot;UPDATE_STAFF&quot;, &quot;Staff&quot;, String.valueOf(saved.getId()));</span>
+<span class="nc" id="L70">        return toResponse(saved);</span>
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public StaffResponse getById(Long id) {
+<span class="nc" id="L76">        Staff staff = loadStaff(id);</span>
+<span class="nc" id="L77">        auditEventPublisher.publish(&quot;STAFF_MANAGEMENT&quot;, &quot;VIEW_STAFF&quot;, &quot;Staff&quot;, String.valueOf(id));</span>
+<span class="nc" id="L78">        return toResponse(staff);</span>
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse&lt;StaffResponse&gt; search(String search, EmploymentStatus status, Pageable pageable) {
+<span class="nc bnc" id="L84" title="All 2 branches missed.">        Page&lt;Staff&gt; page = staffRepository.search(StringUtils.hasText(search) ? search.trim() : null, status, pageable);</span>
+<span class="nc" id="L85">        auditEventPublisher.publish(&quot;STAFF_MANAGEMENT&quot;, &quot;SEARCH_STAFF&quot;, &quot;Staff&quot;, &quot;search&quot;);</span>
+<span class="nc" id="L86">        return new PageResponse&lt;&gt;(page.getContent().stream().map(this::toResponse).toList(), page.getNumber(), page.getSize(), page.getTotalElements(), page.getTotalPages());</span>
+    }
+
+    @Override
+    @Transactional
+    public void softDelete(Long id) {
+<span class="nc" id="L92">        Staff staff = loadStaff(id);</span>
+<span class="nc" id="L93">        staff.markDeleted(currentUserService.getCurrentUsername());</span>
+<span class="nc" id="L94">        staffRepository.save(staff);</span>
+<span class="nc" id="L95">        auditEventPublisher.publish(&quot;STAFF_MANAGEMENT&quot;, &quot;SOFT_DELETE_STAFF&quot;, &quot;Staff&quot;, String.valueOf(id));</span>
+<span class="nc" id="L96">    }</span>
+
+    private Staff loadStaff(Long id) {
+<span class="nc" id="L99">        return staffRepository.findActiveById(id).orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Staff member was not found.&quot;));</span>
+    }
+
+    private Department loadDepartment(Long id) {
+<span class="nc" id="L103">        return departmentRepository.findActiveById(id).orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Department was not found.&quot;));</span>
+    }
+
+    private void validateDuplicateIdentifier(String nationalIdPassportNumber, Long excludedStaffId) {
+<span class="nc bnc" id="L107" title="All 2 branches missed.">        if (staffRepository.existsDuplicateIdentifier(nationalIdPassportNumber, excludedStaffId)) {</span>
+<span class="nc" id="L108">            throw new BusinessException(&quot;DUPLICATE_STAFF_IDENTIFIER&quot;, &quot;National ID or passport number already exists for another staff member.&quot;);</span>
+        }
+<span class="nc" id="L110">    }</span>
+
+    private StaffResponse toResponse(Staff staff) {
+<span class="nc" id="L113">        Department department = staff.getDepartment();</span>
+<span class="nc" id="L114">        return new StaffResponse(staff.getId(), staff.getStaffNumber(), staff.getFullName(), staff.getNationalIdPassportNumber(), staff.getGender(), staff.getDateOfBirth(), staff.getPhoneNumber(), staff.getEmail(), staff.getAddress(), staff.getHireDate(), staff.getEmploymentStatus(), department.getId(), department.getDepartmentName(), staff.getJobTitle(), staff.getCreatedAt(), staff.getCreatedBy(), staff.getUpdatedAt(), staff.getUpdatedBy());</span>
+    }
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

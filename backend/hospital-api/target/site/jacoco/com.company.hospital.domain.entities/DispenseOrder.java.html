@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DispenseOrder.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hospital-api</a> &gt; <a href="index.source.html" class="el_package">com.company.hospital.domain.entities</a> &gt; <span class="el_source">DispenseOrder.java</span></div><h1>DispenseOrder.java</h1><pre class="source lang-java linenums">package com.company.hospital.domain.entities;
+
+import com.company.hospital.domain.enums.DispenseOrderStatus;
+import jakarta.persistence.*;
+import java.time.Instant;
+import java.util.*;
+
+@Entity @Table(name=&quot;DISPENSE_ORDER&quot;)
+public class DispenseOrder extends AuditableEntity {
+    @Id @GeneratedValue(strategy=GenerationType.SEQUENCE,generator=&quot;dispense_order_seq&quot;) @SequenceGenerator(name=&quot;dispense_order_seq&quot;, sequenceName=&quot;DISPENSE_ORDER_SEQ&quot;, allocationSize=50) @Column(name=&quot;DISPENSE_ORDER_ID&quot;) private Long id;
+    @Column(name=&quot;DISPENSE_ORDER_NUMBER&quot;, nullable=false, unique=true, length=40) private String dispenseOrderNumber;
+    @ManyToOne(fetch=FetchType.LAZY, optional=false) @JoinColumn(name=&quot;PRESCRIPTION_ID&quot;, nullable=false) private Prescription prescription;
+    @ManyToOne(fetch=FetchType.LAZY, optional=false) @JoinColumn(name=&quot;PATIENT_ID&quot;, nullable=false) private Patient patient;
+    @ManyToOne(fetch=FetchType.LAZY, optional=false) @JoinColumn(name=&quot;DOCTOR_ID&quot;, nullable=false) private Doctor doctor;
+    @Column(name=&quot;DISPENSED_AT&quot;) private Instant dispensedAt;
+    @Enumerated(EnumType.STRING) @Column(name=&quot;STATUS&quot;, nullable=false, length=30) private DispenseOrderStatus status;
+<span class="nc" id="L17">    @OneToMany(mappedBy=&quot;dispenseOrder&quot;, cascade=CascadeType.ALL, orphanRemoval=true, fetch=FetchType.LAZY) private List&lt;DispenseOrderItem&gt; items = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L18">    protected DispenseOrder(){} public DispenseOrder(String dispenseOrderNumber, Prescription prescription){this.dispenseOrderNumber=dispenseOrderNumber;this.prescription=prescription;this.patient=prescription.getPatient();this.doctor=prescription.getDoctor();this.status=DispenseOrderStatus.CREATED;}</span>
+<span class="nc" id="L19">    public void addItem(DispenseOrderItem item){item.assignOrder(this);items.add(item);} public void markDispensed(){this.status=DispenseOrderStatus.DISPENSED;this.dispensedAt=Instant.now();}</span>
+<span class="nc" id="L20">    public Long getId(){return id;} public String getDispenseOrderNumber(){return dispenseOrderNumber;} public Prescription getPrescription(){return prescription;} public Patient getPatient(){return patient;} public Doctor getDoctor(){return doctor;} public Instant getDispensedAt(){return dispensedAt;} public DispenseOrderStatus getStatus(){return status;} public List&lt;DispenseOrderItem&gt; getItems(){return items;}</span>
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

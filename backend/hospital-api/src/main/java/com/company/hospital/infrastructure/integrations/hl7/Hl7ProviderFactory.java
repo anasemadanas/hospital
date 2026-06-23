@@ -1,0 +1,3 @@
+package com.company.hospital.infrastructure.integrations.hl7;
+import com.company.hospital.domain.exceptions.BusinessException;import org.springframework.stereotype.Component;import java.util.*;
+@Component public class Hl7ProviderFactory {private final Map<String,Hl7Provider> providers;public Hl7ProviderFactory(List<Hl7Provider> providers){this.providers=providers.stream().collect(java.util.stream.Collectors.toMap(x->x.name().toLowerCase(),x->x));}public Hl7Provider get(String provider){Hl7Provider p=providers.get(provider.toLowerCase());if(p==null)throw new BusinessException("HL7_PROVIDER_UNAVAILABLE","Configured HL7 provider is unavailable.");return p;}}

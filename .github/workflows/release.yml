@@ -1,0 +1,31 @@
+name: release
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+permissions: {contents: read, packages: write}
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    strategy: {matrix: {component: [backend/hospital-api, frontend/hospital-web]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with: {registry: ghcr.io, username: ${{ github.actor }}, password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/metadata-action@v5
+        id: meta
+        with: {images: ghcr.io/${{ github.repository_owner }}/hospital-${{ matrix.component == 'backend/hospital-api' && 'api' || 'web' }}, tags: type=sha,format=long;type=ref,event=tag
+      - uses: docker/build-push-action@v6
+        with: {context: ${{ matrix.component }}, push: true, tags: ${{ steps.meta.outputs.tags }}, labels: ${{ steps.meta.outputs.labels }}
+  flutter-apk:
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: mobile/clinic-app}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: {flutter-version: stable, cache: true}
+      - run: flutter pub get
+      - run: flutter build apk --release --dart-define=API_BASE_URL=${{ vars.API_BASE_URL }}
+      - uses: actions/upload-artifact@v4
+        with: {name: clinic-app-apk, path: mobile/clinic-app/build/app/outputs/flutter-apk/app-release.apk}

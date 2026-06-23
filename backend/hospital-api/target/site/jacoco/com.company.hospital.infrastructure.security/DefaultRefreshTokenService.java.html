@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DefaultRefreshTokenService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hospital-api</a> &gt; <a href="index.source.html" class="el_package">com.company.hospital.infrastructure.security</a> &gt; <span class="el_source">DefaultRefreshTokenService.java</span></div><h1>DefaultRefreshTokenService.java</h1><pre class="source lang-java linenums">package com.company.hospital.infrastructure.security;
+
+import com.company.hospital.application.services.RefreshTokenService;
+import com.company.hospital.application.dto.IssuedRefreshToken;
+import com.company.hospital.domain.entities.RefreshToken;
+import com.company.hospital.domain.entities.UserAccount;
+import com.company.hospital.domain.repositories.RefreshTokenRepositoryPort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.util.Optional;
+
+@Service
+public class DefaultRefreshTokenService implements RefreshTokenService {
+
+    private final RefreshTokenRepositoryPort refreshTokenRepository;
+    private final Sha256TokenHasher tokenHasher;
+    private final SecureRefreshTokenGenerator tokenGenerator;
+
+    public DefaultRefreshTokenService(
+            RefreshTokenRepositoryPort refreshTokenRepository,
+            Sha256TokenHasher tokenHasher,
+            SecureRefreshTokenGenerator tokenGenerator
+<span class="nc" id="L25">    ) {</span>
+<span class="nc" id="L26">        this.refreshTokenRepository = refreshTokenRepository;</span>
+<span class="nc" id="L27">        this.tokenHasher = tokenHasher;</span>
+<span class="nc" id="L28">        this.tokenGenerator = tokenGenerator;</span>
+<span class="nc" id="L29">    }</span>
+
+    @Override
+    @Transactional
+    public RefreshToken create(UserAccount userAccount, Instant expiresAt) {
+<span class="nc" id="L34">        String rawToken = tokenGenerator.generate();</span>
+<span class="nc" id="L35">        RefreshToken refreshToken = new RefreshToken(userAccount, tokenHasher.hash(rawToken), expiresAt);</span>
+<span class="nc" id="L36">        return refreshTokenRepository.save(refreshToken);</span>
+    }
+
+    @Override
+    @Transactional
+    public IssuedRefreshToken issue(UserAccount userAccount, Instant expiresAt) {
+<span class="nc" id="L42">        String rawToken = tokenGenerator.generate();</span>
+<span class="nc" id="L43">        RefreshToken refreshToken = refreshTokenRepository.save(new RefreshToken(userAccount, tokenHasher.hash(rawToken), expiresAt));</span>
+<span class="nc" id="L44">        return new IssuedRefreshToken(rawToken, refreshToken.getExpiresAt());</span>
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional&lt;RefreshToken&gt; findValidToken(String tokenHash) {
+<span class="nc" id="L50">        return refreshTokenRepository.findByTokenHash(tokenHash).filter(RefreshToken::isUsable);</span>
+    }
+
+    @Override
+    @Transactional
+    public void revoke(String tokenHash, String reason) {
+<span class="nc" id="L56">        refreshTokenRepository.findByTokenHash(tokenHash).ifPresent(token -&gt; {</span>
+<span class="nc" id="L57">            token.revoke(reason);</span>
+<span class="nc" id="L58">            refreshTokenRepository.save(token);</span>
+<span class="nc" id="L59">        });</span>
+<span class="nc" id="L60">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

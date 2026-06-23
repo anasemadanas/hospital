@@ -1,0 +1,3 @@
+package com.company.hospital.infrastructure.jobs;
+import org.slf4j.*;import org.springframework.boot.autoconfigure.condition.*;import org.springframework.stereotype.Component;
+@Component@ConditionalOnProperty(prefix="hospital.ha",name="rabbit-enabled",havingValue="false",matchIfMissing=true)public class LocalBackgroundJobPublisher implements BackgroundJobPublisher{private static final Logger log=LoggerFactory.getLogger(LocalBackgroundJobPublisher.class);public void publish(String type,String correlation,String payload){log.info("background-job type={} correlationId={} payloadReference={}",type,correlation,payload);}}

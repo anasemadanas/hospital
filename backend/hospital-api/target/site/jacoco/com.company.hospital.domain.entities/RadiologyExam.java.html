@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RadiologyExam.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hospital-api</a> &gt; <a href="index.source.html" class="el_package">com.company.hospital.domain.entities</a> &gt; <span class="el_source">RadiologyExam.java</span></div><h1>RadiologyExam.java</h1><pre class="source lang-java linenums">package com.company.hospital.domain.entities;
+
+import jakarta.persistence.*;
+import java.math.BigDecimal;
+
+@Entity @Table(name=&quot;RADIOLOGY_EXAM&quot;)
+public class RadiologyExam extends AuditableEntity {
+    @Id @GeneratedValue(strategy=GenerationType.SEQUENCE,generator=&quot;radiology_exam_seq&quot;) @SequenceGenerator(name=&quot;radiology_exam_seq&quot;,sequenceName=&quot;RADIOLOGY_EXAM_SEQ&quot;,allocationSize=50) @Column(name=&quot;RADIOLOGY_EXAM_ID&quot;) private Long id;
+    @Column(name=&quot;EXAM_CODE&quot;,nullable=false,unique=true,length=60) private String examCode;
+    @Column(name=&quot;EXAM_NAME&quot;,nullable=false,length=220) private String examName;
+    @Column(name=&quot;MODALITY&quot;,nullable=false,length=80) private String modality;
+    @Column(name=&quot;PRICE&quot;,precision=19,scale=4) private BigDecimal price;
+<span class="nc" id="L13">    @Column(name=&quot;ACTIVE&quot;,nullable=false) private boolean active=true;</span>
+<span class="nc" id="L14">    protected RadiologyExam(){} public RadiologyExam(String code,String name,String modality,BigDecimal price){this.examCode=code;this.examName=name;this.modality=modality;this.price=price;}</span>
+<span class="nc" id="L15">    public void update(String code,String name,String modality,BigDecimal price,boolean active){this.examCode=code;this.examName=name;this.modality=modality;this.price=price;this.active=active;}</span>
+<span class="nc" id="L16">    public Long getId(){return id;} public String getExamCode(){return examCode;} public String getExamName(){return examName;} public String getModality(){return modality;} public BigDecimal getPrice(){return price;} public boolean isActive(){return active;}</span>
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

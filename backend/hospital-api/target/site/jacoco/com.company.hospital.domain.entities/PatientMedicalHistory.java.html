@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PatientMedicalHistory.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hospital-api</a> &gt; <a href="index.source.html" class="el_package">com.company.hospital.domain.entities</a> &gt; <span class="el_source">PatientMedicalHistory.java</span></div><h1>PatientMedicalHistory.java</h1><pre class="source lang-java linenums">package com.company.hospital.domain.entities;
+
+import jakarta.persistence.*;
+import java.time.LocalDate;
+
+@Entity @Table(name=&quot;PATIENT_MEDICAL_HISTORY&quot;)
+public class PatientMedicalHistory extends AuditableEntity {
+    @Id @GeneratedValue(strategy=GenerationType.SEQUENCE,generator=&quot;patient_medical_history_seq&quot;) @SequenceGenerator(name=&quot;patient_medical_history_seq&quot;, sequenceName=&quot;PATIENT_MEDICAL_HISTORY_SEQ&quot;, allocationSize=50) @Column(name=&quot;MEDICAL_HISTORY_ID&quot;) private Long id;
+    @ManyToOne(fetch=FetchType.LAZY, optional=false) @JoinColumn(name=&quot;PATIENT_ID&quot;, nullable=false) private Patient patient;
+    @Column(name=&quot;HISTORY_TYPE&quot;, nullable=false, length=80) private String historyType;
+    @Column(name=&quot;DESCRIPTION&quot;, nullable=false, length=2000) private String description;
+    @Column(name=&quot;RECORDED_DATE&quot;) private LocalDate recordedDate;
+<span class="nc" id="L13">    protected PatientMedicalHistory(){} public PatientMedicalHistory(Patient patient, String historyType, String description, LocalDate recordedDate){this.patient=patient;this.historyType=historyType;this.description=description;this.recordedDate=recordedDate;}</span>
+<span class="nc" id="L14">    public Long getId(){return id;} public Patient getPatient(){return patient;} public String getHistoryType(){return historyType;} public String getDescription(){return description;} public LocalDate getRecordedDate(){return recordedDate;}</span>
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

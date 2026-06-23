@@ -1,0 +1,3 @@
+package com.company.hospital.infrastructure.config;
+import org.springframework.boot.autoconfigure.condition.*;import org.springframework.cache.annotation.EnableCaching;import org.springframework.context.annotation.*;import org.springframework.data.redis.cache.*;import org.springframework.data.redis.connection.RedisConnectionFactory;import java.time.*;
+@Configuration@EnableCaching public class HighAvailabilityConfig{@Bean@ConditionalOnProperty(prefix="hospital.ha",name="redis-enabled",havingValue="true")RedisCacheManager cacheManager(RedisConnectionFactory f){return RedisCacheManager.builder(f).cacheDefaults(RedisCacheConfiguration.defaultCacheConfig().entryTtl(Duration.ofMinutes(5)).disableCachingNullValues()).build();}}
